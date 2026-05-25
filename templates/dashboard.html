@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>autobiz - Dashboard</title>
+  <link rel="stylesheet" href="/static/dashboard.css?v=5">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <a class="brand" href="/dashboard">autobiz</a>
+      <p>Philadelphia-first acquisition board</p>
+    </div>
+    <nav>
+      <a href="/dashboard" aria-current="page">Dashboard</a>
+      <a href="/settings">Settings</a>
+    </nav>
+  </header>
+
+  <div class="workflow-strip">
+    <div class="workflow-step">
+      <span class="step-num">1</span>
+      <span class="step-label">Scrape</span>
+      <span class="step-hint">Pull fresh listings</span>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step">
+      <span class="step-num">2</span>
+      <span class="step-label">Combine</span>
+      <span class="step-hint">Merge into raw_source</span>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step">
+      <span class="step-num">3</span>
+      <span class="step-label">Score</span>
+      <span class="step-hint">Rank with AI</span>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step">
+      <span class="step-num">4</span>
+      <span class="step-label">Review</span>
+      <span class="step-hint">Filter &amp; act</span>
+    </div>
+  </div>
+
+  <main>
+    <section class="controls" aria-label="Dataset controls">
+      <form method="get" class="source-form">
+        <label for="source">Dataset</label>
+        <select id="source" name="source" onchange="this.form.submit()">
+          {% for source in sources %}
+          <option value="{{ source.id }}" {% if source.id == selected_id %}selected{% endif %}>{{ source.label }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <div class="filters">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Name, city, source, type">
+        <label for="confidence">Confidence</label>
+        <select id="confidence">
+          <option value="">Any</option>
+          <option value="high">High</option>
+          <option value="medium">Medium+</option>
+          <option value="low">Low+</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Run summary">
+      <div class="summary-tile">
+        <span>Total</span>
+        <strong>{{ summary.total }}</strong>
+      </div>
+      <div class="summary-tile">
+        <span>Scored</span>
+        <strong>{{ summary.scored }}</strong>
+      </div>
+      <div class="summary-tile">
+        <span>Avg Score</span>
+        <strong>{% if summary.avg_score is not none %}{{ summary.avg_score }}{% else %}N/A{% endif %}</strong>
+      </div>
+      <div class="summary-tile">
+        <span>Closest</span>
+        <strong>{% if summary.closest is not none %}{{ summary.closest }} mi{% else %}N/A{% endif %}</strong>
+      </div>
+      <div class="summary-tile">
+        <span>High Confidence</span>
+        <strong>{{ summary.high_confidence }}</strong>
+      </div>
+      {% if summary.tier_a or summary.tier_b or summary.tier_c or summary.tier_d %}
+      <div class="summary-tile tier-tile tier-a-tile">
+        <span>Tier A</span>
+        <strong>{{ summary.tier_a }}</strong>
+      </div>
+      <div class="summary-tile tier-tile tier-b-tile">
+        <span>Tier B</span>
+        <strong>{{ summary.tier_b }}</strong>
+      </div>
+      <div class="summary-tile tier-tile tier-c-tile">
+        <span>Tier C</span>
+        <strong>{{ summary.tier_c }}</strong>
+      </div>
+      <div class="summary-tile tier-tile tier-d-tile">
+        <span>Tier D</span>
+        <strong>{{ summary.tier_d }}</strong>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="run-panel" aria-label="Run controls">
+      <div class="run-panel-head">
+        <h2>Start a Fresh Run</h2>
+        <p>Scrape with saved defaults, import your own file, or score the selected dataset.</p>
+      </div>
+      <div class="run-card run-actions">
+        <h3>Scrape</h3>
+        <p>Pull fresh listings. Each run saves a timestamped snapshot — no data is overwritten.</p>
+        <p class="run-note">✓ Each scrape is saved as a versioned snapshot in <code>scrapes/</code>.</p>
+        <button type="button" class="run-button" data-job="scrape">Start New Scrape</button>
+      </div>
+      <div class="run-card run-actions">
+        <h3>Score</h3>
+        <p>Score <code>raw_source.json</code>. Combine your sources below to build it first.</p>
+        <button type="button" class="run-button secondary" data-job="score">Score raw_source.json</button>
+      </div>
+      <form class="run-card upload-form" action="/data/upload" method="post" enctype="multipart/form-data">
+        <h3>Add Data</h3>
+        <label for="data_file">CSV or JSON file</label>
+        <input id="data_file" name="data_file" type="file" accept=".csv,.json">
+        <button type="submit" class="run-button secondary">Upload Dataset</button>
+      </form>
+      <div class="run-card run-status">
+        <h3>Latest Status</h3>
+        <pre id="job-log" aria-live="polite">{% if jobs %}{{ jobs[0].kind }}: {{ jobs[0].status }}
+{{ jobs[0].log_tail }}{% else %}No dashboard-launched jobs yet.{% endif %}</pre>
+      </div>
+      <div class="run-card job-history">
+        <h3>Job History</h3>
+        <ul id="job-list">
+          {% for job in jobs[:5] %}
+          <li>
+            <strong>{{ job.kind }}</strong>
+            <span class="job-status job-status-{{ job.status }}">{{ job.status }}</span>
+            <small>{{ job.started_at }}</small>
+            <a href="/jobs/log/{{ job.id }}" target="_blank" rel="noreferrer">Log</a>
+            {% for artifact in job.artifacts %}
+            <a href="/jobs/artifact?path={{ artifact.path|urlencode }}" target="_blank" rel="noreferrer">{{ artifact.label }}</a>
+            {% endfor %}
+          </li>
+          {% else %}
+          <li>No jobs yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="data-sources-panel" aria-label="Data sources">
+      <div class="ds-header">
+        <div>
+          <h2>Data Sources</h2>
+          <p>Select files to combine into <code>raw_source.json</code>, then score.</p>
+        </div>
+        <div class="ds-actions">
+          <button class="run-button" id="btn-combine">Generate Source</button>
+          <span id="combine-status" class="ds-status"></span>
+        </div>
+      </div>
+
+      <div id="raw-source-info" class="raw-source-info"></div>
+
+      <div class="custom-data-hint">
+        <strong>custom_data/</strong> — drop your own CSV or JSON files into this directory and they appear here automatically.
+      </div>
+
+      <div id="ds-file-list" class="ds-file-list">
+        <p class="ds-loading">Loading files…</p>
+      </div>
+    </section>
+
+    <section class="board" aria-label="Business listings">
+      <div class="board-head">
+        <div>
+          <h1>{{ selected_label }}</h1>
+          <p>Ranked by distance from Philadelphia, then score.</p>
+        </div>
+        <span id="visible-count">{{ rows|length }} shown</span>
+      </div>
+
+      {% if rows %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Business</th>
+              <th>Distance</th>
+              <th>Score</th>
+              <th>Financials</th>
+              <th>Confidence</th>
+              <th>Deal</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="listing-body">
+            {% for row in rows %}
+            <tr
+              data-search="{{ (row.name ~ ' ' ~ row.type ~ ' ' ~ row.location ~ ' ' ~ row.source ~ ' ' ~ row.structure)|lower }}"
+              data-confidence="{{ row.confidence_score }}"
+            >
+              <td class="rank">#{{ row.proximity_rank }}</td>
+              <td class="business-cell">
+                <strong>{{ row.name }}</strong>
+                <span>{{ row.type }} · {{ row.location }}</span>
+                {% if row.estimated %}<em>Estimated</em>{% endif %}
+                {% if row.duplicate_count > 1 %}<em title="{{ row.duplicate_sources }}">Seen {{ row.duplicate_count }}x</em>{% endif %}
+              </td>
+              <td>
+                <div class="metric-label">{{ row.distance_display }}</div>
+                <div class="bar"><span style="width: {{ row.distance_pct }}%"></span></div>
+                <small>{{ row.bucket }}</small>
+              </td>
+              <td>
+                <div class="score-line">
+                  <strong>{{ row.score_display }}</strong>
+                  <span class="tier tier-{{ row.tier_class }}">{{ row.tier }}</span>
+                </div>
+                <div class="bar score"><span style="width: {{ row.score_pct }}%"></span></div>
+              </td>
+              <td class="money-cell">
+                <span>Ask {{ row.asking }}</span>
+                <span>CF {{ row.cash_flow }}</span>
+                <span>Rev {{ row.revenue }}</span>
+              </td>
+              <td>
+                <span class="confidence confidence-{{ row.confidence_level }}">{{ row.confidence_level|replace('_', ' ') }}</span>
+                <small title="{{ row.provenance_summary }}">{{ row.confidence_score }}/100 · {{ row.confidence_reasons }}</small>
+              </td>
+              <td class="deal-cell">{{ row.structure }}</td>
+              <td>
+                {% if row.source_url and row.source_url != "estimated" %}
+                <a href="{{ row.source_url }}" target="_blank" rel="noreferrer">{{ row.source }}</a>
+                {% else %}
+                <span>{{ row.source }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <h2>No listings yet</h2>
+        <p>Run <code>uv run scraper.py --location "Pennsylvania" --json data_pa_wide.json</code>, then refresh this page.</p>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    const search = document.getElementById("search");
+    const confidence = document.getElementById("confidence");
+    const sourceSelect = document.getElementById("source");
+    const rows = Array.from(document.querySelectorAll("#listing-body tr"));
+    const visibleCount = document.getElementById("visible-count");
+    const jobLog = document.getElementById("job-log");
+    const jobButtons = Array.from(document.querySelectorAll(".run-button[data-job]"));
+    const thresholds = { high: 80, medium: 55, low: 30 };
+
+    function applyFilters() {
+      const term = (search?.value || "").trim().toLowerCase();
+      const minConfidence = thresholds[confidence?.value] || 0;
+      let visible = 0;
+      rows.forEach((row) => {
+        const matchesSearch = !term || row.dataset.search.includes(term);
+        const matchesConfidence = Number(row.dataset.confidence || 0) >= minConfidence;
+        const show = matchesSearch && matchesConfidence;
+        row.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (visibleCount) visibleCount.textContent = `${visible} shown`;
+    }
+
+    search?.addEventListener("input", applyFilters);
+    confidence?.addEventListener("change", applyFilters);
+
+    async function refreshJobs() {
+      if (!jobLog) return;
+      const resp = await fetch("/jobs/status");
+      const data = await resp.json();
+      renderJobs(data.jobs || []);
+      const job = data.jobs?.[0];
+      if (!job) {
+        jobLog.textContent = "No dashboard-launched jobs yet.";
+        return;
+      }
+      const tail = (job.log_tail || "").trim();
+      jobLog.textContent = `${job.kind}: ${job.status}\n${tail || (job.status === "running" ? "⏳ Waiting for output…" : "")}`;
+      jobButtons.forEach((button) => {
+        button.disabled = data.jobs.some((item) => item.status === "running" && item.kind === button.dataset.job);
+      });
+    }
+
+    function renderJobs(jobs) {
+      const list = document.getElementById("job-list");
+      if (!list) return;
+      if (!jobs.length) {
+        list.innerHTML = "<li>No jobs yet.</li>";
+        return;
+      }
+      list.innerHTML = jobs.slice(0, 5).map((job) => {
+        const artifacts = (job.artifacts || []).map((artifact) => {
+          const path = encodeURIComponent(artifact.path);
+          return `<a href="/jobs/artifact?path=${path}" target="_blank" rel="noreferrer">${escapeHtml(artifact.label)}</a>`;
+        }).join(" ");
+        return `<li>
+          <strong>${escapeHtml(job.kind)}</strong>
+          <span class="job-status job-status-${escapeHtml(job.status)}">${escapeHtml(job.status)}</span>
+          <small>${escapeHtml(job.started_at || "")}</small>
+          <a href="/jobs/log/${encodeURIComponent(job.id)}" target="_blank" rel="noreferrer">Log</a>
+          ${artifacts}
+        </li>`;
+      }).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      }[char]));
+    }
+
+    async function startJob(kind) {
+      const endpoint = kind === "score" ? "/jobs/start-score" : "/jobs/start-scrape";
+      jobLog.textContent = `Starting ${kind} job...`;
+      // Score always uses raw_source.json (empty source = server picks the default)
+      const body = kind === "score" ? JSON.stringify({ source: "raw_source.json" }) : "{}";
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        jobLog.textContent = data.error || `Could not start ${kind} job.`;
+        return;
+      }
+      await refreshJobs();
+    }
+
+    jobButtons.forEach((button) => {
+      button.addEventListener("click", () => startJob(button.dataset.job));
+    });
+    if (jobLog) {
+      refreshJobs();
+      setInterval(refreshJobs, 4000);
+    }
+
+    // ── Data Sources Panel ──────────────────────────────────────────────────
+
+    let dsFiles = [];
+
+    async function loadDataSources() {
+      const resp = await fetch("/data/sources");
+      const data = await resp.json();
+      dsFiles = data.files || [];
+      renderDataSources(dsFiles, data.raw_source);
+    }
+
+    function renderDataSources(files, rawSource) {
+      const list = document.getElementById("ds-file-list");
+      const rawInfo = document.getElementById("raw-source-info");
+
+      // raw_source.json status bar
+      if (rawSource) {
+        rawInfo.innerHTML = `
+          <div class="raw-source-bar">
+            <span class="raw-source-label">raw_source.json</span>
+            <span>${rawSource.rows} listings · ${rawSource.size_kb} KB · updated ${rawSource.modified}</span>
+          </div>`;
+      } else {
+        rawInfo.innerHTML = `<div class="raw-source-bar raw-source-missing">raw_source.json not yet generated — select files below and click Combine.</div>`;
+      }
+
+      if (!files.length) {
+        list.innerHTML = `<p class="ds-empty">No data files found. Upload a CSV or JSON file above.</p>`;
+        return;
+      }
+
+      list.innerHTML = `
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="ds-check-all" title="Select all"></th>
+                <th>File</th>
+                <th>Rows</th>
+                <th>Size</th>
+                <th>Modified</th>
+                <th>Source</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${files.map((f, i) => `
+                <tr data-index="${i}">
+                  <td><input type="checkbox" class="ds-check" data-id="${escapeHtml(f.id)}" checked></td>
+                  <td class="ds-filename">${escapeHtml(f.name)}</td>
+                  <td>${f.rows}</td>
+                  <td>${f.size_kb} KB</td>
+                  <td>${escapeHtml(f.modified)}</td>
+                  <td><span class="source-badge source-badge-${escapeHtml(f.source_dir || 'project')}">${escapeHtml(f.source_dir || 'project')}</span></td>
+                  <td><button class="ds-delete-btn" data-id="${escapeHtml(f.id)}" title="Delete">✕</button></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+
+      document.getElementById("ds-check-all").addEventListener("change", (e) => {
+        document.querySelectorAll(".ds-check").forEach((cb) => { cb.checked = e.target.checked; });
+      });
+
+      document.querySelectorAll(".ds-delete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteFile(btn.dataset.id));
+      });
+    }
+
+    async function deleteFile(fileId) {
+      if (!confirm(`Delete ${fileId}?`)) return;
+      const resp = await fetch("/data/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: fileId }),
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        await loadDataSources();
+      } else {
+        alert(data.error || "Could not delete file.");
+      }
+    }
+
+    document.getElementById("btn-combine")?.addEventListener("click", async () => {
+      const checked = Array.from(document.querySelectorAll(".ds-check:checked")).map((cb) => cb.dataset.id);
+      if (!checked.length) {
+        alert("Select at least one file to combine.");
+        return;
+      }
+      const status = document.getElementById("combine-status");
+      status.textContent = "Combining…";
+      status.className = "ds-status";
+      const resp = await fetch("/data/combine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: checked }),
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        status.textContent = `✓ ${data.unique} unique listings (${data.duplicates_removed} duplicates removed)`;
+        status.className = "ds-status ds-ok";
+        await loadDataSources();
+      } else {
+        status.textContent = data.error || "Combine failed.";
+        status.className = "ds-status ds-error";
+      }
+    });
+
+    loadDataSources();
+  </script>
+</body>
+</html>

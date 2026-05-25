@@ -1,0 +1,118 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "codex/**"
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run unit tests
+        run: uv run python -m unittest discover -s tests
+
+      - name: Compile Python modules
+        run: uv run python -m compileall app.py agent.py scraper.py research.py listing_utils.py proximity.py reporting.py dashboard_data.py dedupe.py run_jobs.py source_adapters tests
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Install browser test dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start dashboard
+        run: |
+          AUTOBIZ_NO_BROWSER=1 PORT=7864 uv run app.py > /tmp/autobiz-flask.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:7864/dashboard > /tmp/autobiz-dashboard.html; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/autobiz-flask.log
+          exit 1
+
+      - name: Run browser tests
+        env:
+          BASE_URL: http://127.0.0.1:7864
+        run: npm run test:e2e
+
+  dep-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Check outdated Python packages
+        run: uv run pip list --outdated | tee dep-check-python.log
+        continue-on-error: true
+
+      - name: Check outdated Node packages
+        run: npm outdated | tee dep-check-node.log || true
+
+      - name: Upload dependency check logs
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-check
+          path: |
+            dep-check-python.log
+            dep-check-node.log
+          if-no-files-found: ignore

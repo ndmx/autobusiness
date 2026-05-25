@@ -1,0 +1,51 @@
+# Environment & secrets — NEVER commit
+env/
+.env
+*.env
+env_keys
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Node / browser tests
+node_modules/
+test-results/
+playwright-report/
+
+# Dashboard-launched job logs
+runs/
+
+# macOS
+.DS_Store
+
+# User config (API keys saved via settings page)
+config.json
+
+# Generated data and reports
+data_*.csv
+data_*.json
+raw_source.json
+*_report.txt
+
+# Local agent instructions
+CLAUDE.md
+claude.md
+AGENTS.md
+
+# IDE
+.vscode/
+.idea/
+
+# Versioned scrape snapshots and custom user data — content excluded, directories tracked
+scrapes/*.json
+scrapes/*.csv
+custom_data/*.json
+custom_data/*.csv
