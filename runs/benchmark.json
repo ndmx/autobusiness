@@ -1,0 +1,864 @@
+[
+  {
+    "business_name": "Local Vending Machine Route",
+    "business_type": "Vending Route",
+    "asking_price_usd": 30000,
+    "location": "Suburban Florida, USA",
+    "source_url": "estimated",
+    "extracted_financials": {
+      "gross_revenue_annual": 35000,
+      "cash_flow_annual": 12000,
+      "profit_margin_pct": 34.3,
+      "roi_pct": 40.0,
+      "payback_years": 2.5,
+      "notes": "10 machines in high-traffic locations (offices, schools, gyms). Owner-operated at 10-15 hrs/week. Machines are modern with card payment. All location contracts transfer. $23,000 in annual expenses (COGS, fuel, maintenance). 2.5x multiple on cash flow which is below typical 3-5x range for vending routes."
+    },
+    "scores": {
+      "payback_speed": {
+        "score": 5,
+        "reason": "40% annual ROI ($12,000/$30,000) yields a 2.5-year payback, hitting the top tier threshold of \u22642.5 years."
+      },
+      "price_budget_fit": {
+        "score": 5,
+        "reason": "Asking price of $30,000 is \u2264$30,000, leaving $20,000 in budget for working capital, additional machines, or negotiation cushion."
+      },
+      "seller_motivation": {
+        "score": 5,
+        "reason": "Explicit retirement and relocation out of state \u2014 classic boomer exit signal with strong motivation to close cleanly."
+      },
+      "owner_independence": {
+        "score": 3,
+        "reason": "Owner-operated with no employees, but vending routes have documented simple systems (restocking, maintenance). A new owner can learn in 1-3 months, and the route/contracts transfer. Docked because there's no staff in place."
+      },
+      "business_age": {
+        "score": 5,
+        "reason": "Established in 2005, making it ~19-20 years old \u2014 well above the 15+ year threshold, indicating long-term stability and proven location contracts."
+      },
+      "operational_simplicity": {
+        "score": 5,
+        "reason": "Vending route is the textbook example of operational simplicity: restock, collect, maintain. 10-15 hours/week, no specialized skills required."
+      },
+      "red_flags": {
+        "penalty": 0,
+        "flags": []
+      }
+    },
+    "weighted_score": 94.0,
+    "tier": "A",
+    "payback_projection": "2.5 years at stated cash flow of $12,000/year",
+    "boomer_signal": "\"Owner is selling due to retirement and a desire to relocate out of state.\" \u2014 Classic motivated boomer exit with clear, non-distress reasoning.",
+    "summary": "This is a textbook acquisition for the $50K thesis: a 19-year-old vending route priced at $30,000 with a 2.5-year payback, sold by a retiring owner relocating out of state. The 34% profit margin aligns with industry norms, contracts transfer cleanly, and the $20,000 remaining in budget provides room for expansion or a cash reserve. The only notable gap is the lack of existing staff, but the 10-15 hour weekly commitment and simple operations make this highly manageable for a solo operator.",
+    "key_strength": "Exceptional payback speed (2.5 years) combined with a well-below-budget asking price, leaving significant capital for expansion or contingency.",
+    "key_risk": "Owner-operated with no employees \u2014 all revenue depends on the new buyer personally servicing the route. If the buyer can't commit 10-15 hrs/week, revenue stalls immediately.",
+    "negotiation_note": "The 2.5x cash flow multiple is already below the typical 3-5x for vending routes, but leverage exists: the seller is relocating out of state (time pressure), and some machines may have deferred maintenance or aging components. Request maintenance records and machine age details \u2014 any units nearing end-of-life could justify a $3,000-$5,000 reduction. Also verify remaining contract terms with each location; any contracts expiring within 12 months weaken the asset base and support a lower price."
+  },
+  {
+    "business_name": "Compact Vending Route - Retirement Sale",
+    "business_type": "Vending Route",
+    "asking_price_usd": 25000,
+    "location": "Raleigh, NC",
+    "source_url": "estimated",
+    "extracted_financials": {
+      "gross_revenue_annual": 25000,
+      "cash_flow_annual": 10000,
+      "profit_margin_pct": 40.0,
+      "roi_pct": 40.0,
+      "payback_years": 2.5,
+      "notes": "15 machines included, averaging 5 years old. Owner works 5-7 hrs/week. 40% net margin aligns with industry norms (30-50%). Revenue of ~$1,667/machine/year is modest but plausible for office/warehouse locations. 2-week training included."
+    },
+    "scores": {
+      "payback_speed": {
+        "score": 5,
+        "reason": "40% ROI ($10k cash flow / $25k price) = 2.5 year payback, hitting the top tier threshold."
+      },
+      "price_budget_fit": {
+        "score": 5,
+        "reason": "At $25,000, this is half the $50k budget, leaving $25k for growth (additional machines/locations) or as a cash reserve."
+      },
+      "seller_motivation": {
+        "score": 5,
+        "reason": "Explicit baby boomer retirement after nearly 20 years. Classic motivated seller profile with willingness to train \u2014 not fleeing a failing business."
+      },
+      "owner_independence": {
+        "score": 3,
+        "reason": "Owner-operated with no employees, but vending routes are inherently system-driven (restock, collect, maintain). 2-week training offered. Could hire a part-time restocking helper, but currently no staff in place."
+      },
+      "business_age": {
+        "score": 5,
+        "reason": "Established in 2005, nearly 20 years of operation demonstrates long-term stability and durable location contracts."
+      },
+      "operational_simplicity": {
+        "score": 5,
+        "reason": "Vending route is the archetype of simple operations: restock product, collect cash, basic machine maintenance. 5-7 hrs/week confirms minimal complexity."
+      },
+      "red_flags": {
+        "penalty": 0,
+        "flags": []
+      }
+    },
+    "weighted_score": 94.0,
+    "tier": "A",
+    "payback_projection": "2.5 years at stated cash flow of $10,000/year",
+    "boomer_signal": "\"Owner is a baby boomer retiring after nearly 20 years in the business and looking to downsize their workload.\"",
+    "summary": "This is a textbook baby-boomer retirement acquisition at half the budget with a 2.5-year payback. The 20-year track record, simple vending operations, and 40% net margin make it low-risk with clear upside by adding machines to the remaining $25k of budget. The only real gap is the lack of existing staff, but the 5-7 hour weekly commitment makes this easily manageable as a side business or scalable with a part-time helper.",
+    "key_strength": "Exceptional price-to-cash-flow ratio (2.5x multiple) on a nearly 20-year-old business from a motivated retiring boomer, with $25k left in budget for expansion.",
+    "key_risk": "Owner-operated with no employees \u2014 all location relationships and operational knowledge currently live with the seller. Location contracts need to be verified for remaining term length and transferability.",
+    "negotiation_note": "Machines average 5 years old and will need replacement in the coming years (typical vending machine lifespan is 10-15 years). Use upcoming capex as leverage to negotiate toward $20,000-$22,000. The seller's explicit retirement motivation and desire to 'downsize workload' suggest flexibility on price for a quick, clean close. Also verify whether location contracts are transferable \u2014 if any are informal handshake deals, that's additional negotiation leverage."
+  },
+  {
+    "business_name": "Small Town Laundromat",
+    "business_type": "Laundromat",
+    "asking_price_usd": 45000,
+    "location": "Rural Midwest, USA",
+    "source_url": "estimated",
+    "extracted_financials": {
+      "gross_revenue_annual": 50000,
+      "cash_flow_annual": 18000,
+      "profit_margin_pct": 36.0,
+      "roi_pct": 40.0,
+      "payback_years": 2.5,
+      "notes": "Revenue $50k, cash flow $18k, rent $800/mo ($9,600/yr). 15 washers and 12 dryers included. 1 part-time employee. Profit margin of 36% is at the high end of the typical 20-35% range for laundromats, which warrants verification. The 2.5x multiple is below the industry-standard 3-5x, suggesting fair to undervalued pricing."
+    },
+    "scores": {
+      "payback_speed": {
+        "score": 5,
+        "reason": "ROI is 40% ($18,000 / $45,000), yielding a 2.5-year payback \u2014 meets the top tier threshold of \u22642.5 years."
+      },
+      "price_budget_fit": {
+        "score": 4,
+        "reason": "Asking price of $45,000 falls in the $30,001\u2013$45,000 range, leaving $5,000 in the budget for working capital or minor equipment reserves."
+      },
+      "seller_motivation": {
+        "score": 5,
+        "reason": "Explicit retirement stated: 'Owner retiring after many years of operation' and 'motivated to sell quickly.' Classic boomer exit profile with 25+ years of ownership."
+      },
+      "owner_independence": {
+        "score": 4,
+        "reason": "Laundromat with part-time staff, turnkey operations, and coin/card-operated equipment. Semi-absentee operation is feasible with minimal oversight. Systems are inherently simple."
+      },
+      "business_age": {
+        "score": 5,
+        "reason": "Established in 1995 \u2014 29 years of continuous operation, well above the 15+ year threshold."
+      },
+      "operational_simplicity": {
+        "score": 5,
+        "reason": "Laundromats are the textbook example of simple, low-skill operations: self-service, minimal staff, no inventory, recurring demand."
+      },
+      "red_flags": {
+        "penalty": 0,
+        "flags": []
+      }
+    },
+    "weighted_score": 93.0,
+    "tier": "A",
+    "payback_projection": "2.5 years at stated cash flow of $18,000/year",
+    "boomer_signal": "\"Owner retiring after many years of successful operation and is motivated to sell quickly.\" \u2014 Business established 1995, 29 years of ownership consistent with baby boomer retirement timeline.",
+    "summary": "This is a near-ideal acquisition for a $50k budget. A 29-year-old laundromat with documented $18,000 annual cash flow priced at a 2.5x multiple offers a fast payback with minimal operational complexity. The retiring boomer owner, turnkey setup, part-time staff, and long-term lease availability make this a low-risk entry point into a stable, recession-resistant business.",
+    "key_strength": "Exceptional payback speed \u2014 2.5-year full recovery at stated cash flow, with a motivated retiring seller and nearly three decades of proven stability.",
+    "key_risk": "Equipment age and replacement costs \u2014 with 15 washers and 12 dryers, even with 'some recent updates,' several units may be original or near end-of-life, potentially requiring $15,000\u2013$30,000 in capital expenditure within the first few years. Rural location also limits upside growth potential and customer volume.",
+    "negotiation_note": "Strong leverage exists: the 2.5x multiple is already below industry norms (3-5x), but the seller is explicitly 'motivated to sell quickly' due to retirement. Offering $38,000\u2013$40,000 cash with a fast close (30 days) could be compelling. Request detailed equipment age/maintenance logs \u2014 any deferred maintenance or aging machines strengthens the case for a price reduction. The rural location and limited buyer pool for a $45k laundromat also work in the buyer's favor."
+  },
+  {
+    "business_name": "Semi-Absentee Cleaning Service",
+    "business_type": "Cleaning Service",
+    "asking_price_usd": 40000,
+    "location": "Raleigh, NC",
+    "source_url": "https://www.bizbuysell.com/Business-Opportunity/semi-absentee-cleaning-service-raleigh/4567890/",
+    "extracted_financials": {
+      "gross_revenue_annual": 50000,
+      "cash_flow_annual": 18000,
+      "profit_margin_pct": 36.0,
+      "roi_pct": 45.0,
+      "payback_years": 2.22,
+      "notes": "Asking price $40k, gross revenue $50k, cash flow $18k. Margin of 36% is strong for cleaning services (industry avg 10-20%). Includes branded vehicle, equipment, and online presence. Owner works 5-10 hrs/week; two part-time employees handle operations."
+    },
+    "scores": {
+      "payback_speed": {
+        "score": 5,
+        "reason": "ROI of 45% ($18k/$40k) implies payback in ~2.2 years, well under the 2.5-year threshold for a 5/5."
+      },
+      "price_budget_fit": {
+        "score": 4,
+        "reason": "Asking price of $40k is between $30,001 and $45,000, leaving $10k of budget as a cushion for working capital or negotiation."
+      },
+      "seller_motivation": {
+        "score": 5,
+        "reason": "Owner explicitly states retiring and wanting to spend more time with family \u2014 classic boomer exit signal."
+      },
+      "owner_independence": {
+        "score": 4,
+        "reason": "Owner works only 5-10 hrs/week on admin; two part-time staff handle all fieldwork. Semi-absentee model already proven."
+      },
+      "business_age": {
+        "score": 5,
+        "reason": "Established in 2010 \u2014 15 years in operation, indicating strong stability and a proven model."
+      },
+      "operational_simplicity": {
+        "score": 5,
+        "reason": "Cleaning service with route-like recurring customers, part-time staff, and simple scheduling/bookkeeping tasks. Very easy to learn."
+      },
+      "red_flags": {
+        "penalty": 0,
+        "flags": []
+      }
+    },
+    "weighted_score": 93.0,
+    "tier": "A",
+    "payback_projection": "2.2 years at stated cash flow of $18,000/year",
+    "boomer_signal": "\"Owner is retiring and wishes to spend more time with family.\"",
+    "summary": "This is an excellent acquisition candidate that checks nearly every box: a 15-year-old semi-absentee cleaning business with proven recurring revenue, retiring boomer owner, and a 2.2-year payback period at a $40k asking price well within budget. The existing staff, equipment, branded vehicle, and 30+ recurring clients make for a clean handoff with minimal operational risk. With $10k left in the budget and room to grow into commercial contracts, this deal offers both immediate ROI and upside.",
+    "key_strength": "Proven semi-absentee model with 45% ROI \u2014 owner works only 5-10 hours/week while two employees handle all service delivery, and 30+ recurring clients provide stable, predictable revenue.",
+    "key_risk": "Reliance on two part-time employees \u2014 if one or both leave, the new owner would need to quickly recruit and train replacements, potentially disrupting service and client retention.",
+    "negotiation_note": "The 2.2x cash flow multiple is already below the industry norm of 2.5-3.5x, but leverage exists: the owner is motivated by retirement (not maximizing price), the business has modest revenue of $50k, and the 30-day training period suggests urgency. Offering $32-35k cash with a quick close could be compelling. Additionally, verify the $18k cash flow figure against tax returns \u2014 if actual cash flow is lower, that further supports a price reduction."
+  },
+  {
+    "business_name": "Established Deli in Great Location",
+    "business_type": "Deli",
+    "asking_price_usd": 199000,
+    "location": "Montgomery County, PA",
+    "source_url": "https://www.bizbuysell.com/Business-Opportunity/established-deli-in-great-location/2101239/?d=/pennsylvania-businesses-for-sale/%3Fmin_price%3D50000%26max_price%3D250000%26q%3Drestaurant%2Bdeli%2Bcafe%2Bretiring",
+    "extracted_financials": {
+      "gross_revenue_annual": 450000,
+      "cash_flow_annual": 100000,
+      "profit_margin_pct": 22.2,
+      "roi_pct": 50.3,
+      "payback_years": 1.99,
+      "notes": "Stated cash flow of $100k on $450k revenue yields a 22.2% margin. Industry norm for delis is ~5-15%. This is above the 2x threshold (30%) but warrants scrutiny \u2014 could reflect owner-operator labor not being expensed. 2x asking-to-cash-flow multiple is below typical 2.5-3.5x for delis, suggesting fair pricing or inflated cash flow."
+    },
+    "deal_structure": {
+      "down_payment": 50000,
+      "note_amount": 149000,
+      "annual_note_payment": 31256,
+      "dscr": 3.2,
+      "monthly_net_after_debt": 5729,
+      "structure_summary": "$50k down, $149k note at 7%/6yr = ~$2,605/mo payment, ~$5,729/mo net after debt service"
+    },
+    "scores": {
+      "dscr_score": {
+        "score": 5,
+        "reason": "DSCR of 3.2 is extremely comfortable \u2014 cash flow covers the annual note payment over 3 times. Even if actual cash flow is 60% of stated, DSCR still exceeds 1.5."
+      },
+      "seller_finance_likelihood": {
+        "score": 3,
+        "reason": "Business is 20+ years old which strongly suggests a boomer owner, and it's described as turnkey. However, no explicit mention of retirement or willingness to finance. Long tenure (20+ yrs) and no mention of staff suggest an owner-operator who may want a clean exit \u2014 seller financing is plausible but not confirmed."
+      },
+      "seller_motivation": {
+        "score": 3,
+        "reason": "No explicit reason for selling stated. However, 20+ year tenure strongly implies a boomer-age owner likely approaching retirement. Scored as 'no reason given but long-tenured owner.'"
+      },
+      "owner_independence": {
+        "score": 2,
+        "reason": "Listing says 'perfect opportunity for an owner-operator' and does not mention employees or staff. No mention of systems or documented processes. This signals the current owner is likely running it themselves. Scored as owner-operator but simple enough to learn."
+      },
+      "business_age": {
+        "score": 5,
+        "reason": "Over 20 years in business \u2014 maximum stability score. Long track record with loyal customer base."
+      },
+      "operational_simplicity": {
+        "score": 3,
+        "reason": "Deli/food service with catering. Not as simple as vending or laundry, but a well-established deli with a set menu is learnable. Catering adds complexity. Scored as food service with staff (though staff is unconfirmed)."
+      },
+      "red_flags": {
+        "penalty": 2,
+        "flags": [
+          "Margin of 22.2% exceeds 2x the deli industry norm of ~5-15% \u2014 likely reflects owner-operator labor not being deducted as an expense, inflating apparent cash flow",
+          "No employees mentioned \u2014 'owner-operator' language suggests sole operator, raising transition risk"
+        ]
+      }
+    },
+    "weighted_score": 63.0,
+    "tier": "B",
+    "seller_finance_signal": "No explicit mention of seller financing willingness. However, 20+ year tenure with no real estate component makes seller financing plausible \u2014 the owner likely owns the business free and clear and could view a note as a retirement income stream. Negotiation needed.",
+    "boomer_signal": "No explicit retirement mention. Strong implied signal: 20+ years in business places the owner likely in their 50s-70s. 'Turnkey operation' language suggests readiness to hand off. Moderate boomer-exit confidence.",
+    "summary": "This deli generates exceptional DSCR at 3.2x, meaning even with significant cash flow adjustments the deal comfortably services debt. At $50k down with a $149k seller note, monthly net after debt service is ~$5,729 \u2014 strong income. However, the listing screams owner-operator with no staff mentioned, inflated margins (22.2% vs 5-15% norm), and no stated reason for selling, which caps this at B-tier and demands thorough due diligence on true discretionary earnings.",
+    "key_strength": "Outstanding DSCR of 3.2x with 20+ year track record and loyal customer base \u2014 even at 50% of stated cash flow, the deal still works financially.",
+    "key_risk": "No employees mentioned and described as an 'owner-operator' opportunity \u2014 the $100k cash flow likely includes the owner's full-time labor, and hiring staff to replace the owner could cut real cash flow by $35-50k, significantly impacting DSCR.",
+    "negotiation_note": "Leverage the lack of documented staff and inflated margin to negotiate price down to $150-170k range. Ask for detailed P&L showing owner salary vs. true SDE. The 2x multiple is already fair, but without staff this is really buying a job \u2014 push for 1.5x ($150k) or require seller to stay on 60-90 days for training with financing contingency. Seller's 20-year tenure is leverage: they likely want steady retirement income, making a 6-7 year note attractive to them.",
+    "is_estimated": false,
+    "margin_sanity_flag": "FLAGGED: Stated profit margin of 22.2% exceeds 2x the deli industry norm of 5-15%. This likely reflects owner's salary/labor being included in cash flow (common SDE presentation) rather than actual net profit. True net margin after replacing owner labor (~$40-50k) would be approximately 11-13%, which aligns with industry norms. Automatic 2-point penalty applied."
+  },
+  {
+    "business_name": "Established Pizza Shop",
+    "business_type": "Restaurants",
+    "asking_price_usd": 199000,
+    "location": "Pennsylvania",
+    "source_url": "https://www.businessbroker.net/business-for-sale/established-pizza-shop-pennsylvania/445678.aspx",
+    "extracted_financials": {
+      "gross_revenue_annual": 550000,
+      "cash_flow_annual": 100000,
+      "profit_margin_pct": 18.18,
+      "roi_pct": 50.25,
+      "payback_years": 1.99,
+      "notes": "Stated cash flow $100k on $550k revenue = 18.2% margin. Industry norm for restaurants is ~3-10% (full-service/quick-service). A pizza shop could run higher margins (15-20%) due to low food costs, but 18.2% is at the high end and warrants scrutiny. The 2x multiple on cash flow is below the typical 2.5-3.5x restaurant range, suggesting either a motivated seller or inflated cash flow figures."
+    },
+    "deal_structure": {
+      "down_payment": 50000,
+      "note_amount": 149000,
+      "annual_note_payment": 31257,
+      "dscr": 3.2,
+      "monthly_net_after_debt": 5729,
+      "structure_summary": "$50k down, $149k note at 7%/6yr = ~$2,605/mo payment, ~$5,729/mo net after debt service"
+    },
+    "scores": {
+      "dscr_score": {
+        "score": 5,
+        "reason": "DSCR of 3.2 is extremely strong. $100k annual cash flow easily covers $31,257 annual note payment, leaving $68,743/yr ($5,729/mo) for the owner. Well above the 2.5x threshold."
+      },
+      "seller_finance_likelihood": {
+        "score": 3,
+        "reason": "Business is 20+ years old which is a strong signal. However, no explicit retirement mention, no staff details, and no stated willingness to finance. The long tenure and turn-key language suggest a boomer exit but it's not confirmed."
+      },
+      "seller_motivation": {
+        "score": 3,
+        "reason": "No explicit reason for selling given, but 20+ year tenure strongly implies a retirement-age owner. The 'turn-key and ready for a new owner' language hints at wanting to hand off, but motivation remains unconfirmed."
+      },
+      "owner_independence": {
+        "score": 2,
+        "reason": "Listing says 'great opportunity for an owner-operator' which implies the buyer IS the operator. No mention of employees or staff in place. A pizza shop with $550k revenue almost certainly has some staff, but the listing doesn't confirm it and the owner-operator framing is a concern."
+      },
+      "business_age": {
+        "score": 5,
+        "reason": "20+ years in business is excellent. Demonstrates strong stability, loyal customer base, and proven concept in the location."
+      },
+      "operational_simplicity": {
+        "score": 3,
+        "reason": "Pizza shops are food service \u2014 moderate complexity. Requires food handling, staff management, inventory, and potentially long hours. Not as simple as a route or vending business, but simpler than a full-service restaurant."
+      },
+      "red_flags": {
+        "penalty": 2,
+        "flags": [
+          "No employees mentioned despite $550k revenue \u2014 unclear staffing situation",
+          "Seller motivation not stated \u2014 reason for selling unknown",
+          "Margin of 18.2% is high for restaurant industry norms (3-10% typical) though pizza shops can run higher due to low COGS; warrants verification of financials"
+        ]
+      }
+    },
+    "weighted_score": 63.0,
+    "tier": "B",
+    "seller_finance_signal": "No explicit seller financing mentioned. However, 20+ year tenure and turn-key positioning suggest an older owner who may be open to carrying a note. The below-market 2x multiple could indicate motivation to deal. Buyer should probe directly.",
+    "boomer_signal": "No explicit retirement or age mention. The 20+ year business tenure strongly implies a boomer-aged owner. 'Turn-key and ready for a new owner' language is consistent with a retirement exit, but unconfirmed.",
+    "summary": "This pizza shop's DSCR of 3.2 is outstanding \u2014 $100k cash flow comfortably covers $31k in annual debt service with $5,700/mo left over. The 20+ year track record and loyal customer base are strong positives. However, the listing's silence on employees, combined with the 'owner-operator' framing, is a significant concern \u2014 if the owner is the primary labor, the real cash flow after replacing that labor could be much lower. Financials need verification given the above-average margin for the restaurant sector.",
+    "key_strength": "Exceptional DSCR of 3.2 with $100k stated cash flow on a $199k ask \u2014 if financials verify, this deal throws off nearly $6k/month after debt service.",
+    "key_risk": "No staff mentioned and 'owner-operator' language suggests the $100k cash flow may include the owner's full-time labor. If you need to hire a manager or additional staff, true discretionary cash flow could drop significantly.",
+    "negotiation_note": "The 2x multiple is below the 2.5-3.5x restaurant norm \u2014 use this as baseline validation but push for seller financing by emphasizing the seller gets a steady income stream in retirement. Request 3 years of tax returns and P&Ls to verify the $100k cash flow figure. Ask specifically about employee count and payroll costs. If the owner works 60+ hours/week, negotiate the price down to account for replacement labor (~$35-45k/yr), which would bring the effective ask closer to $120-140k.",
+    "is_estimated": false,
+    "margin_sanity_flag": "Stated margin of 18.2% is above the typical restaurant range of 3-10%. Pizza shops can legitimately run 12-20% margins due to low food costs, so this is plausible but at the upper bound. Verify with tax returns and look for owner labor not reflected as an expense."
+  },
+  {
+    "business_name": "Family-Owned Bakery",
+    "business_type": "Bakeries",
+    "asking_price_usd": 175000,
+    "location": "Pennsylvania",
+    "source_url": "https://www.businessbroker.net/business-for-sale/family-owned-bakery-pennsylvania/445682.aspx",
+    "extracted_financials": {
+      "gross_revenue_annual": 320000,
+      "cash_flow_annual": 80000,
+      "profit_margin_pct": 25.0,
+      "roi_pct": 45.7,
+      "payback_years": 2.19,
+      "notes": "Stated cash flow $80k on $320k revenue = 25% margin. Market context notes bakery margins typically 5-10%, and industry norm provided is ~15%. A 25% margin is notably high for a bakery and warrants scrutiny \u2014 could reflect owner labor not being compensated as a salary, understated costs, or genuinely lean operations. Margin exceeds 2x the market-research 5-10% range but is within 2x of the framework's 15% norm threshold (2x15%=30%), so borderline. Flagging for caution."
+    },
+    "deal_structure": {
+      "down_payment": 50000,
+      "note_amount": 125000,
+      "annual_note_payment": 26226,
+      "dscr": 3.05,
+      "monthly_net_after_debt": 4481,
+      "structure_summary": "$50k down, $125k note at 7%/6yr = ~$2,186/mo payment, ~$4,481/mo net after debt service"
+    },
+    "scores": {
+      "dscr_score": {
+        "score": 5,
+        "reason": "DSCR of 3.05 is well above the 2.5 threshold for top marks. $80k cash flow comfortably covers $26.2k annual note payment, leaving ~$53.8k/yr for the new owner."
+      },
+      "seller_finance_likelihood": {
+        "score": 3,
+        "reason": "15+ year family-owned business suggests a boomer-era owner likely open to financing, but no explicit mention of retirement or willingness to carry a note. The 'family-owned' and '15+ years' signals are positive but seller motivation is unstated. Staff presence is not confirmed."
+      },
+      "seller_motivation": {
+        "score": 3,
+        "reason": "No explicit reason for selling stated. However, 15+ years of ownership strongly suggests a retirement-age owner. The listing's generic language ('contact us now') doesn't reveal urgency or motivation. Scored as long-tenured owner with no stated reason."
+      },
+      "owner_independence": {
+        "score": 2,
+        "reason": "No employees mentioned, no staff referenced in the description. 'Perfect for a passionate baker' implies hands-on owner-operator model. No systems or staff documented. This is likely an owner-dependent bakery operation."
+      },
+      "business_age": {
+        "score": 5,
+        "reason": "Established 15+ years per the description. Strong longevity signal indicating stable customer base and proven operations."
+      },
+      "operational_simplicity": {
+        "score": 3,
+        "reason": "Bakery operations require baking skill and early-morning production schedules, but are fundamentally repetitive. Food service with potential staff scores 3/5. However, the lack of confirmed staff and need for baking expertise pulls complexity up."
+      },
+      "red_flags": {
+        "penalty": 2,
+        "flags": [
+          "No employees mentioned \u2014 potential pure owner-operator business (-0 but caps tier)",
+          "Seller motivation completely unclear (-0 given 15+ year tenure offsets)",
+          "Stated profit margin of 25% is high for a bakery (market research says 5-10%, framework norm 15%) \u2014 flagging margin concern (-2)"
+        ]
+      }
+    },
+    "weighted_score": 63.0,
+    "tier": "B",
+    "seller_finance_signal": "No explicit seller financing mention. However, 15+ year family-owned business at a modest 2.2x multiple suggests an owner who has recouped investment and may be amenable to carrying a note for steady retirement income. The below-market multiple is a positive signal.",
+    "boomer_signal": "No explicit retirement or age mention. '15+ years family-owned' is a moderate boomer exit signal \u2014 statistically likely to be a retirement-age owner. Language like 'perfect for a passionate baker or entrepreneur' suggests transition readiness.",
+    "summary": "Exceptional DSCR of 3.05 means cash flow easily covers debt service with ~$4,500/mo left over for the new owner. However, this deal is capped at B-tier because there is no evidence of staff in place \u2014 this appears to be an owner-operator bakery where the buyer must be the baker. The 25% profit margin is also suspiciously high for a bakery and needs verification, as it may reflect unpaid owner labor rather than true profitability.",
+    "key_strength": "Outstanding debt service coverage (3.05x) at a fair 2.2x asking multiple \u2014 leaves substantial monthly income after note payments even if cash flow drops 30%.",
+    "key_risk": "No staff mentioned and listing targets 'a passionate baker' \u2014 this is likely a full-time owner-operator role requiring baking skills, with the $80k cash flow potentially representing owner's salary rather than true passive profit.",
+    "negotiation_note": "The 25% margin claim needs forensic review of financials \u2014 if the $80k 'cash flow' includes owner salary/draws, true discretionary earnings may be much lower. Use this to negotiate price down to $140-150k or demand seller carry 70-80% of the note. The lack of staff and unclear motivation gives leverage: offer $150k with $40k down, $110k note at 6%/7yr, contingent on 90-day training period.",
+    "is_estimated": false,
+    "margin_sanity_flag": "Stated margin is 25% ($80k/$320k). Market research indicates bakery margins are typically 5-10%, and framework industry norm is ~15%. At 25%, the margin is high but does not exceed 2\u00d7 the framework's 15% norm (threshold = 30%). However, it is 2.5-5\u00d7 the market research range. Applied 2-point penalty for margin concern. Buyer should verify whether cash flow figure includes or excludes a fair market owner salary."
+  },
+  {
+    "business_name": "Laundromat in Montgomery County, PA",
+    "business_type": "Laundromat",
+    "asking_price_usd": 200000,
+    "location": "Montgomery County, PA",
+    "source_url": "https://www.bizbuysell.com/Business-Opportunity/laundromat-in-montgomery-county-pa/2089456/",
+    "extracted_financials": {
+      "gross_revenue_annual": 150000,
+      "cash_flow_annual": 60000,
+      "profit_margin_pct": 40.0,
+      "roi_pct": 30.0,
+      "payback_years": 3.33,
+      "notes": "Stated revenue $150k, cash flow $60k yields a 40% profit margin. Industry norm for laundromats is 20-35%, so margin is above typical range but not yet at 2x the 22% norm (44% threshold). Flagged as borderline \u2014 warrants verification of expenses. 3.33x multiple on cash flow is fair for the sector."
+    },
+    "deal_structure": {
+      "down_payment": 50000,
+      "note_amount": 150000,
+      "annual_note_payment": 31474,
+      "dscr": 1.91,
+      "monthly_net_after_debt": 2377,
+      "structure_summary": "$50k down, $150k note at 7%/6yr = ~$2,623/mo payment, ~$2,377/mo net after debt service"
+    },
+    "scores": {
+      "dscr_score": {
+        "score": 3,
+        "reason": "DSCR of 1.91 falls in the 1.5\u20132.0 range. Cash flow covers the note payment nearly twice over, which is adequate but not deeply comfortable. Leaves ~$28.5k/yr for the owner after debt service."
+      },
+      "seller_finance_likelihood": {
+        "score": 2,
+        "reason": "No retirement or boomer signals. Seller is leaving to pursue other business interests, which is not the ideal seller-finance profile. Business is 8 years old with no mention of staff \u2014 seller may prefer a clean exit over carrying a note. Likelihood is below average."
+      },
+      "seller_motivation": {
+        "score": 4,
+        "reason": "'Pursuing other business interests' is a clear lifestyle/interest change reason. Not retirement, but it's an explicit and reasonable motivation that suggests willingness to negotiate and close."
+      },
+      "owner_independence": {
+        "score": 3,
+        "reason": "Laundromats are inherently semi-passive (coin-op, self-service). Listing says 'great opportunity for a hands-on owner' which implies no staff but the business model itself doesn't require constant presence. No employees mentioned, but laundromat operations are system-driven (machines, coin collection, maintenance). Scored 3 for the business model's inherent independence despite no staff."
+      },
+      "business_age": {
+        "score": 3,
+        "reason": "Established 8 years. Falls in the 5\u201310 year range. Decent tenure showing stability but not a legacy business."
+      },
+      "operational_simplicity": {
+        "score": 5,
+        "reason": "Laundromats are the gold standard of operationally simple businesses \u2014 coin-operated, self-service, minimal customer interaction, no inventory, no specialized skills required. Modern machines reduce maintenance burden."
+      },
+      "red_flags": {
+        "penalty": 0,
+        "flags": [
+          "Profit margin of 40% is above the industry norm of 20-35% but below the 2x threshold of 44% \u2014 borderline, warrants expense verification but no automatic penalty applied.",
+          "No employees mentioned \u2014 manageable for a laundromat but limits scalability.",
+          "Seller pursuing other business interests rather than retiring \u2014 slightly less ideal for seller financing."
+        ]
+      }
+    },
+    "weighted_score": 63.0,
+    "tier": "B",
+    "seller_finance_signal": "Weak signal. Seller is not retiring but pursuing other interests, which could mean they want a lump sum for the next venture. However, 8 years of ownership means the business is likely paid off and seller could view a note as passive income. Negotiable but not ideal.",
+    "boomer_signal": "None detected. No age, retirement, or health indicators. Seller is pivoting to another business, suggesting an active entrepreneur rather than a retiree.",
+    "summary": "This laundromat generates strong cash flow ($60k/yr) that covers the seller note at 1.91x DSCR, leaving roughly $2,377/mo in the owner's pocket after debt service \u2014 a solid return on a $50k investment. The operational simplicity of a laundromat is ideal, and 8 years of establishment in a dense Montgomery County location is encouraging. However, the seller's motivation (pursuing other interests, not retiring) weakens the seller-finance case, and the stated 40% margin should be verified against actual utility and maintenance expenses before closing.",
+    "key_strength": "Operationally simple, semi-passive laundromat with strong DSCR (~1.9x) and nearly $2,400/mo net income after debt service on a $50k investment \u2014 excellent cash-on-cash return.",
+    "key_risk": "Seller is not a retiring boomer but an entrepreneur pivoting to another business \u2014 may resist carrying a note and prefer a lump sum to fund the next venture. Stated 40% margin is above industry norms and needs verification.",
+    "negotiation_note": "Leverage the seller's desire to move on quickly to negotiate favorable note terms. If they need capital for the next venture, offer a slightly higher purchase price ($210k) in exchange for seller financing at 6% over 7 years to reduce monthly payments. Alternatively, push for a lower price ($175k\u2013$185k) by noting the above-average margin claims need verification and the lack of staff/systems documentation. Request 12 months of utility bills and maintenance records to validate the $60k cash flow figure.",
+    "is_estimated": false,
+    "margin_sanity_flag": "Stated margin is 40%, above the industry norm of 20-35% for laundromats but below the 2x automatic penalty threshold of 44%. Borderline \u2014 request detailed P&L with utility costs, lease, and maintenance line items to verify. High margins in laundromats can be legitimate with modern efficient machines and owned equipment, but should be confirmed."
+  },
+  {
+    "business_name": "Thriving Hardware Store",
+    "business_type": "Retail Store",
+    "asking_price_usd": 225000,
+    "location": "Allentown, PA",
+    "source_url": "https://www.bizbuysell.com/Business-Opportunity/thriving-hardware-store/2078345/",
+    "extracted_financials": {
+      "gross_revenue_annual": null,
+      "cash_flow_annual": null,
+      "profit_margin_pct": null,
+      "roi_pct": null,
+      "payback_years": null,
+      "notes": "No financials provided whatsoever \u2014 no asking price, no revenue, no cash flow, no margin, no employee count, no year established, and no description. Listing is essentially a blank placeholder with only a name, type, and location."
+    },
+    "deal_structure": {
+      "down_payment": 50000,
+      "note_amount": null,
+      "annual_note_payment": null,
+      "dscr": null,
+      "monthly_net_after_debt": null,
+      "structure_summary": "Cannot be calculated \u2014 asking price and cash flow are both unknown. No deal structure can be modeled."
+    },
+    "scores": {
+      "dscr_score": {
+        "score": 1,
+        "reason": "No cash flow data available; DSCR cannot be calculated. Defaults to 1/5."
+      },
+      "seller_finance_likelihood": {
+        "score": 1,
+        "reason": "No seller motivation, no business tenure, no staff information. Zero signals for seller-finance willingness."
+      },
+      "seller_motivation": {
+        "score": 1,
+        "reason": "No reason for selling stated. No owner context, no age or retirement signals. Completely opaque."
+      },
+      "owner_independence": {
+        "score": 1,
+        "reason": "No employee information, no mention of staff or systems. Must assume owner-dependent."
+      },
+      "business_age": {
+        "score": 1,
+        "reason": "Year established not stated. Cannot confirm the business has operated for any meaningful period."
+      },
+      "operational_simplicity": {
+        "score": 2,
+        "reason": "Hardware stores are moderately complex retail with inventory management, vendor relationships, and seasonal patterns. Not the simplest model but not highly specialized."
+      },
+      "red_flags": {
+        "penalty": 4,
+        "flags": [
+          "Missing financials entirely (-2)",
+          "Reason for selling unclear + business age unknown (-2)",
+          "No asking price \u2014 cannot evaluate deal feasibility",
+          "No description provided at all",
+          "Missing verified cash flow: cannot rank as top-tier until owner benefit is confirmed",
+          "Low financial confidence: hard financials are incomplete"
+        ]
+      }
+    },
+    "weighted_score": 2.0,
+    "tier": "D",
+    "seller_finance_signal": "None detected \u2014 no seller context, tenure, or motivation provided.",
+    "boomer_signal": "None detected \u2014 no age, retirement, or lifestyle indicators present.",
+    "summary": "This listing is effectively empty \u2014 no asking price, no revenue, no cash flow, no description, no seller context, and no employee information. It is impossible to model a deal structure or assess debt service coverage. This is an automatic D-tier disqualification on multiple hard filters: no verifiable revenue or cash flow, and no asking price to structure a seller-financed acquisition.",
+    "key_strength": "Hardware stores can be neighborhood staples with loyal repeat customers and some recession resistance (home repair is non-discretionary).",
+    "key_risk": "There is literally no data to evaluate \u2014 this listing provides zero financial, operational, or seller information, making any investment decision impossible.",
+    "negotiation_note": "If you are interested in the concept (hardware store in Allentown), contact the broker to request financials, P&L, tax returns, asking price, and reason for sale before spending any further time. The complete absence of information could indicate an early-stage listing or a broker testing the market, but it could also signal a distressed or problematic business. Use the information void as leverage to request full transparency before engaging.",
+    "is_estimated": false,
+    "margin_sanity_flag": null,
+    "city": "allentown",
+    "distance_to_philly_miles": 48,
+    "proximity_bucket": "25-50 mi",
+    "proximity_rank": 14,
+    "_source": "",
+    "_input_business_name": "Thriving Hardware Store",
+    "_input_location": "Allentown, PA",
+    "_input_source_url": "https://www.bizbuysell.com/Business-Opportunity/thriving-hardware-store/2078345/",
+    "county": "",
+    "financial_confidence": {
+      "score": 45,
+      "level": "low",
+      "reasons": [
+        "asking price present",
+        "cash flow missing",
+        "revenue missing",
+        "seller motivation signal",
+        "source URL present"
+      ],
+      "provenance": {
+        "asking_price": "scraped",
+        "cash_flow": "missing",
+        "revenue": "missing",
+        "source": "verified_url"
+      }
+    }
+  },
+  {
+    "business_name": "Profitable Dry Cleaning Business",
+    "business_type": "Dry Cleaning",
+    "asking_price_usd": 150000,
+    "location": "Bucks County, PA",
+    "source_url": "https://www.bizbuysell.com/Business-Opportunity/profitable-dry-cleaning-business/2234568/?d=/pennsylvania-businesses-for-sale/",
+    "extracted_financials": {
+      "gross_revenue_annual": null,
+      "cash_flow_annual": null,
+      "profit_margin_pct": null,
+      "roi_pct": null,
+      "payback_years": null,
+      "notes": "No financials provided whatsoever \u2014 no asking price, no revenue, no cash flow, no description. The listing title says 'Profitable' but provides zero supporting data."
+    },
+    "deal_structure": {
+      "down_payment": 50000,
+      "note_amount": null,
+      "annual_note_payment": null,
+      "dscr": null,
+      "monthly_net_after_debt": null,
+      "structure_summary": "Cannot be calculated \u2014 asking price and cash flow are both unknown. No deal structure can be modeled."
+    },
+    "scores": {
+      "dscr_score": {
+        "score": 1,
+        "reason": "No cash flow or asking price stated; DSCR cannot be calculated. Defaults to 1/5."
+      },
+      "seller_finance_likelihood": {
+        "score": 1,
+        "reason": "No seller motivation, no business age, no staffing information. Zero indicators of seller-finance willingness."
+      },
+      "seller_motivation": {
+        "score": 1,
+        "reason": "No reason for selling stated. No owner tenure or age signals. Complete absence of boomer exit evidence."
+      },
+      "owner_independence": {
+        "score": 1,
+        "reason": "No employees mentioned, no systems described, no indication of staff in place. Must assume fully owner-dependent."
+      },
+      "business_age": {
+        "score": 1,
+        "reason": "Year established not stated. Cannot assess stability or tenure."
+      },
+      "operational_simplicity": {
+        "score": 2,
+        "reason": "Dry cleaning is a skilled trade requiring knowledge of chemicals, equipment, and garment care. Also carries environmental/regulatory burden (PERC). Scores 2/5 for the industry type itself."
+      },
+      "red_flags": {
+        "penalty": 4,
+        "flags": [
+          "Missing financials entirely (-2)",
+          "Reason for selling unclear + business age unknown (-2)",
+          "No description provided at all",
+          "Environmental liability risk inherent to dry cleaning industry",
+          "Missing verified cash flow: cannot rank as top-tier until owner benefit is confirmed",
+          "Low financial confidence: hard financials are incomplete"
+        ]
+      }
+    },
+    "weighted_score": 2.0,
+    "tier": "D",
+    "seller_finance_signal": "None detected \u2014 no seller information of any kind provided.",
+    "boomer_signal": "None detected \u2014 no age, retirement, health, or lifestyle signals present.",
+    "summary": "This listing is essentially a blank page with a title. There is no asking price, no revenue, no cash flow, no description, no seller context, and no employee information \u2014 making it impossible to model a deal structure or assess debt service coverage. It fails multiple hard filters (no verifiable revenue or cash flow, no asking price) and earns an automatic D-tier disqualification.",
+    "key_strength": "Located in Bucks County, PA \u2014 a suburban market that could support steady dry cleaning demand.",
+    "key_risk": "Zero information to evaluate. Additionally, dry cleaning businesses carry significant environmental contamination liability (PERC/solvent regulations) that requires thorough due diligence even on well-documented listings.",
+    "negotiation_note": "If you contact the seller, request full P&L statements, tax returns, equipment age/condition, environmental compliance history, and lease terms before any further engagement. The total absence of information gives you maximum leverage to negotiate aggressively on price and terms \u2014 but only if the underlying numbers warrant it.",
+    "is_estimated": false,
+    "margin_sanity_flag": null,
+    "county": "bucks",
+    "distance_to_philly_miles": 25,
+    "proximity_bucket": "within 25 mi",
+    "proximity_rank": 13,
+    "_source": "",
+    "_input_business_name": "Profitable Dry Cleaning Business",
+    "_input_location": "Bucks County, PA",
+    "_input_source_url": "https://www.bizbuysell.com/Business-Opportunity/profitable-dry-cleaning-business/2234568/?d=/pennsylvania-businesses-for-sale/",
+    "city": "",
+    "financial_confidence": {
+      "score": 45,
+      "level": "low",
+      "reasons": [
+        "asking price present",
+        "cash flow missing",
+        "revenue missing",
+        "seller motivation signal",
+        "source URL present"
+      ],
+      "provenance": {
+        "asking_price": "scraped",
+        "cash_flow": "missing",
+        "revenue": "missing",
+        "source": "verified_url"
+      }
+    }
+  },
+  {
+    "business_name": "Profitable Auto Repair Shop",
+    "business_type": "Auto Repair, Parts & Services",
+    "asking_price_usd": 150000,
+    "location": "Pennsylvania",
+    "source_url": "https://www.businessbroker.net/business-for-sale/profitable-auto-repair-shop-pennsylvania/445679.aspx",
+    "extracted_financials": {
+      "gross_revenue_annual": null,
+      "cash_flow_annual": null,
+      "profit_margin_pct": null,
+      "roi_pct": null,
+      "payback_years": null,
+      "notes": "No financials provided whatsoever. No asking price, no revenue, no cash flow, no margin, no employee count, no year established. The listing title claims 'Profitable' but provides zero supporting data."
+    },
+    "deal_structure": {
+      "down_payment": 50000,
+      "note_amount": null,
+      "annual_note_payment": null,
+      "dscr": null,
+      "monthly_net_after_debt": null,
+      "structure_summary": "Cannot calculate. No asking price or cash flow provided \u2014 deal structure is entirely unknown."
+    },
+    "scores": {
+      "dscr_score": {
+        "score": 1,
+        "reason": "No cash flow or asking price stated; DSCR cannot be calculated. Defaults to 1/5."
+      },
+      "seller_finance_likelihood": {
+        "score": 1,
+        "reason": "No seller motivation, no tenure, no staff info \u2014 zero signals that seller would carry a note."
+      },
+      "seller_motivation": {
+        "score": 1,
+        "reason": "No reason for selling stated. No ownership tenure. No boomer/retirement signals whatsoever."
+      },
+      "owner_independence": {
+        "score": 1,
+        "reason": "No information on employees, systems, or operational structure. Must assume worst case: fully owner-dependent."
+      },
+      "business_age": {
+        "score": 1,
+        "reason": "Year established not stated. Cannot assess stability or longevity."
+      },
+      "operational_simplicity": {
+        "score": 2,
+        "reason": "Auto repair is a skilled trade requiring ASE certifications, diagnostic equipment expertise, and technician management. Scores low on simplicity for a new operator."
+      },
+      "red_flags": {
+        "penalty": 4,
+        "flags": [
+          "Missing financials entirely (-2)",
+          "Reason for selling unclear + business age unknown (-2)",
+          "No description provided \u2014 listing is essentially blank",
+          "No verifiable revenue or cash flow (hard filter fail)",
+          "Missing verified cash flow: cannot rank as top-tier until owner benefit is confirmed",
+          "Low financial confidence: hard financials are incomplete"
+        ]
+      }
+    },
+    "weighted_score": 2.0,
+    "tier": "D",
+    "seller_finance_signal": "None detected. No seller information, motivation, or tenure provided.",
+    "boomer_signal": "None detected. No age, retirement, or lifestyle signals in listing.",
+    "summary": "This listing is essentially blank \u2014 no asking price, no revenue, no cash flow, no description, no employee info, and no seller context. It fails multiple hard filters (no verifiable revenue, no cash flow) and provides zero basis for structuring a seller-financed deal. This is not actionable in its current form and should be skipped entirely.",
+    "key_strength": "The title says 'Profitable' and it's located in Pennsylvania, a solid market for auto repair \u2014 but that's all we have.",
+    "key_risk": "Complete absence of any financial or operational data makes this impossible to evaluate. There is literally nothing to underwrite.",
+    "negotiation_note": "If you contact this seller, request: asking price, 3 years of P&L and tax returns, employee roster, year established, reason for selling, and willingness to carry a note. Without these, do not engage further.",
+    "is_estimated": false,
+    "margin_sanity_flag": null,
+    "proximity_bucket": "unknown distance",
+    "proximity_rank": 27,
+    "_source": "",
+    "_input_business_name": "Profitable Auto Repair Shop",
+    "_input_location": "Pennsylvania",
+    "_input_source_url": "https://www.businessbroker.net/business-for-sale/profitable-auto-repair-shop-pennsylvania/445679.aspx",
+    "city": "",
+    "county": "",
+    "distance_to_philly_miles": null,
+    "financial_confidence": {
+      "score": 45,
+      "level": "low",
+      "reasons": [
+        "asking price present",
+        "cash flow missing",
+        "revenue missing",
+        "seller motivation signal",
+        "source URL present"
+      ],
+      "provenance": {
+        "asking_price": "scraped",
+        "cash_flow": "missing",
+        "revenue": "missing",
+        "source": "verified_url"
+      }
+    }
+  },
+  {
+    "business_name": "Fitness Center with Growth Potential",
+    "business_type": "Fitness Centers & Gyms",
+    "asking_price_usd": 225000,
+    "location": "Pennsylvania",
+    "source_url": "https://www.businessbroker.net/business-for-sale/fitness-center-with-growth-potential-pennsylvania/445681.aspx",
+    "extracted_financials": {
+      "gross_revenue_annual": null,
+      "cash_flow_annual": null,
+      "profit_margin_pct": null,
+      "roi_pct": null,
+      "payback_years": null,
+      "notes": "No financials provided whatsoever \u2014 no asking price, no revenue, no cash flow, no year established, no employee count, no description. This listing is essentially a blank placeholder."
+    },
+    "deal_structure": {
+      "down_payment": 50000,
+      "note_amount": null,
+      "annual_note_payment": null,
+      "dscr": null,
+      "monthly_net_after_debt": null,
+      "structure_summary": "Cannot be calculated \u2014 asking price and cash flow are both unknown. No deal structure can be modeled."
+    },
+    "scores": {
+      "dscr_score": {
+        "score": 1,
+        "reason": "No cash flow data and no asking price; DSCR is completely unknown and unverifiable."
+      },
+      "seller_finance_likelihood": {
+        "score": 1,
+        "reason": "No seller motivation, no business tenure, no staff info \u2014 zero indicators of seller-finance willingness."
+      },
+      "seller_motivation": {
+        "score": 1,
+        "reason": "Seller motivation is entirely unstated. No retirement, health, or lifestyle signals whatsoever."
+      },
+      "owner_independence": {
+        "score": 1,
+        "reason": "No information on employees, systems, or operational structure. Must assume worst case: fully owner-dependent."
+      },
+      "business_age": {
+        "score": 1,
+        "reason": "Year established not stated. Cannot confirm the business has been operating for any meaningful duration."
+      },
+      "operational_simplicity": {
+        "score": 2,
+        "reason": "Gyms/fitness centers are moderately complex \u2014 member churn, equipment maintenance, staffing, lease obligations. Not a simple service route."
+      },
+      "red_flags": {
+        "penalty": 4,
+        "flags": [
+          "Missing financials entirely (-2)",
+          "Reason for selling unclear + business age unknown (-2)",
+          "No description provided \u2014 zero transparency",
+          "Missing verified cash flow: cannot rank as top-tier until owner benefit is confirmed",
+          "Low financial confidence: hard financials are incomplete"
+        ]
+      }
+    },
+    "weighted_score": 2.0,
+    "tier": "D",
+    "seller_finance_signal": "None detected \u2014 no seller context, tenure, or financing willingness indicators in listing.",
+    "boomer_signal": "None detected \u2014 no age, retirement, or motivated-seller language present.",
+    "summary": "This listing is a complete blank: no asking price, no revenue, no cash flow, no description, no seller motivation, and no employee information. It is impossible to model a deal structure, calculate DSCR, or assess viability. This is an automatic disqualification under multiple hard filters (no verifiable revenue/cash flow, unknown annual cash flow likely < $20k threshold).",
+    "key_strength": "The listing exists on a verified source URL \u2014 that is the only positive attribute. A gym in PA could theoretically have value if financials surface.",
+    "key_risk": "Total absence of any financial or operational information makes this unanalyzable and un-investable. Fitness centers also carry high overhead (lease, equipment, insurance, staffing) and 35-40% member churn risk.",
+    "negotiation_note": "If you contact this seller, request P&L statements, tax returns, membership rolls, lease terms, and equipment age/condition before any further engagement. The complete lack of information gives you maximum leverage to demand full transparency or walk away.",
+    "is_estimated": false,
+    "margin_sanity_flag": null,
+    "proximity_bucket": "unknown distance",
+    "proximity_rank": 28,
+    "_source": "",
+    "_input_business_name": "Fitness Center with Growth Potential",
+    "_input_location": "Pennsylvania",
+    "_input_source_url": "https://www.businessbroker.net/business-for-sale/fitness-center-with-growth-potential-pennsylvania/445681.aspx",
+    "city": "",
+    "county": "",
+    "distance_to_philly_miles": null,
+    "financial_confidence": {
+      "score": 45,
+      "level": "low",
+      "reasons": [
+        "asking price present",
+        "cash flow missing",
+        "revenue missing",
+        "seller motivation signal",
+        "source URL present"
+      ],
+      "provenance": {
+        "asking_price": "scraped",
+        "cash_flow": "missing",
+        "revenue": "missing",
+        "source": "verified_url"
+      }
+    }
+  }
+]

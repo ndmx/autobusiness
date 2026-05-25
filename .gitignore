@@ -22,6 +22,10 @@ playwright-report/
 
 # Dashboard-launched job logs
 runs/
+!runs/
+!runs/benchmark.json
+runs/*
+!runs/benchmark.json
 
 # macOS
 .DS_Store

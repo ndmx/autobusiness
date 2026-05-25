@@ -196,7 +196,7 @@ WEIGHTS = {
     "operational_simplicity": 10,
 }
 
-RED_FLAG_WEIGHT = 5  # multiplier per penalty point
+RED_FLAG_WEIGHT = 2.5  # penalty schema is 0–10 (sum of program.md individual flag values)
 
 # Industry profit margin norms (realistic %) used for sanity checking
 INDUSTRY_MARGIN_NORMS = {
@@ -276,7 +276,7 @@ Your tasks:
    - DSCR = annual_cash_flow / annual_note_payment
    - Monthly net = (annual_cash_flow - annual_note_payment) / 12
 3. Score on each parameter from the framework (1–5)
-4. Apply red flag penalties
+4. Apply red flag penalties — sum the raw values from program.md (missing financials=-2, unclear reason + young biz=-2, price/revenue mismatch=-1, owner sole revenue generator=-2, declining revenue=-2, high capex=-1). Report the raw sum as penalty (0–10).
 5. Compute weighted score
 6. Assign tier: A (80–100), B (60–79), C (40–59), D (<40)
 7. Write 2–3 sentence verdict focused on whether the deal cash-flows after debt service
@@ -311,7 +311,7 @@ Respond ONLY with a valid JSON object:
     "owner_independence": {{"score": 1-5, "reason": "string"}},
     "business_age": {{"score": 1-5, "reason": "string"}},
     "operational_simplicity": {{"score": 1-5, "reason": "string"}},
-    "red_flags": {{"penalty": 0-5, "flags": ["list"]}}
+    "red_flags": {{"penalty": 0-10, "flags": ["list"]}}
   }},
   "weighted_score": number,
   "tier": "A" or "B" or "C" or "D",
@@ -348,6 +348,26 @@ def score_to_tier(score: float) -> str:
         return "D"
 
 
+def _compute_dscr(asking: float, cash_flow: float, down_payment: int) -> tuple[float, int]:
+    """Return (dscr, score_1_to_5) using the standard 7%/6yr amortization."""
+    note = max(0.0, asking - down_payment)
+    if note <= 0:
+        return float("inf"), 5
+    annual_pmt = note * 0.07 / (1 - 1.07 ** -6)
+    dscr = cash_flow / annual_pmt
+    if dscr >= 2.5:
+        score = 5
+    elif dscr >= 2.0:
+        score = 4
+    elif dscr >= 1.5:
+        score = 3
+    elif dscr >= 1.0:
+        score = 2
+    else:
+        score = 1
+    return dscr, score
+
+
 def score_business(
     claude: anthropic.Anthropic,
     grok: OpenAI,
@@ -375,6 +395,21 @@ def score_business(
             result = json.loads(raw)
 
             if "scores" in result:
+                # Override dscr_score locally to prevent Claude arithmetic errors
+                down_payment = min(budget, 50000)
+                asking = result.get("asking_price_usd") or business.get("asking_price")
+                fin = result.get("extracted_financials", {})
+                cf = fin.get("cash_flow_annual") or business.get("cash_flow_annual")
+                if asking and cf:
+                    try:
+                        dscr_val, dscr_s = _compute_dscr(float(asking), float(cf), down_payment)
+                        result["scores"].setdefault("dscr_score", {})["score"] = dscr_s
+                        result["scores"]["dscr_score"]["reason"] = (
+                            f"DSCR {dscr_val:.2f} (locally computed)"
+                        )
+                        result.setdefault("deal_structure", {})["dscr"] = round(dscr_val, 2)
+                    except (TypeError, ZeroDivisionError, ValueError):
+                        pass
                 result["weighted_score"] = compute_weighted_score(result["scores"])
                 result["tier"] = score_to_tier(result["weighted_score"])
 
@@ -508,9 +543,9 @@ def render_report(results: list[dict], deep_dives: dict, budget: int) -> str:
         scores = r.get("scores", {})
         score_parts = []
         labels = {
-            "payback_speed": "Payback",
-            "price_budget_fit": "Price Fit",
-            "seller_motivation": "Seller",
+            "dscr_score": "DSCR",
+            "seller_finance_likelihood": "Seller Finance",
+            "seller_motivation": "Motivation",
             "owner_independence": "Independence",
             "business_age": "Age",
             "operational_simplicity": "Simplicity",

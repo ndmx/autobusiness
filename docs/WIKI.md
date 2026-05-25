@@ -19,7 +19,8 @@
 11. [The proxy / Grok scrape layer](#the-proxy--grok-scrape-layer)
 12. [Scoring model](#scoring-model)
 13. [Cross-run memory](#cross-run-memory)
-14. [Testing](#testing)
+14. [Autonomous scoring improvement](#autonomous-scoring-improvement)
+15. [Testing](#testing)
 
 ---
 
@@ -157,8 +158,9 @@ colored badges in the Data Sources panel.
 | Script | Purpose | Key flags |
 |---|---|---|
 | `scraper.py` | Pull raw listings from all sources | `--location`, `--budget`, `--min-budget`, `--no-grok`, `--no-craigslist`, `--no-field-extract` |
-| `agent.py` | Full research + scoring pipeline | `--from-json`, `--rounds`, `--scoring-workers`, `--verify-top`, `--no-deep-dive`, `--no-commit` |
-| `analyze.py` | Score an existing CSV (legacy) | `--csv`, `--top`, `--tier`, `--output`, `--report` |
+| `agent.py` | Full research + scoring pipeline | `--from-json`, `--rounds`, `--scoring-workers`, `--verify-top`, `--no-deep-dive`, `--no-commit`, `--calibrate`, `--calibrate-only`, `--calibrate-rounds` |
+| `calibrate.py` | Autonomous scoring improvement loop | `--rounds`, `--no-commit`, `--history`, `--stats`, `--rebuild` |
+| `analyze.py` | Score an existing CSV | `--csv`, `--top`, `--tier`, `--output`, `--report` |
 | `research.py` | Standalone Grok search loop | `--rounds`, `--type`, `--location`, `--budget` |
 | `app.py` | Flask dashboard + settings UI | `PORT=7860`, `AUTOBIZ_NO_BROWSER=1` |
 
@@ -210,29 +212,77 @@ Uses the cheapest available model per provider:
 | gemini | `gemini-2.0-flash` |
 
 ### `agent.py`
-The orchestrator. Runs in phases: Discovery → Scoring → Verification → Deep Dive → Report → Git commit.
+The orchestrator. Runs in phases: Discovery → Scoring → Verification → Deep Dive → Report → Git commit → Benchmark update.
 
 Key functions:
-- `orchestrate(...)` — main pipeline
+- `orchestrate(...)` — main pipeline; returns scored results and calls `update_benchmark_from_run()` at the end of every run to keep the calibration benchmark fresh
 - `apply_hard_rules(results)` — post-LLM score caps (margin sanity, owner-only cap, estimated listing cap, missing cash flow cap)
 - `verify_listings(grok, results, top_n)` — Grok URL verification of top candidates
 - `build_search_queries_with_context(...)` — context-aware query builder using cross-run memory
 - `git_commit_run(run_dir, message)` — stages and commits a run directory
 - `scoring_agent(...)` / `search_agent(...)` — thread workers
 
+Calibration flags (wired to `calibrate.py`):
+- `--calibrate` — run calibration cycle(s) after the research run completes
+- `--calibrate-only` — skip research entirely, run calibration only (no Grok required)
+- `--calibrate-rounds N` — number of calibration cycles (default 1)
+
 ### `research.py`
 Lower-level Grok interaction and scoring logic. Both `agent.py` and `analyze.py` import from here.
 
 Key exports:
 - `discover_listings(grok, query)` — Grok web search → structured listing list (cap: 25 per round)
-- `build_scoring_prompt(business, program, market_context, budget)` — builds the Claude scoring prompt
+- `build_scoring_prompt(business, program, market_context, budget)` — builds the Claude scoring prompt using the DSCR seller-finance model
 - `build_search_queries(location, budget, min_budget)` — generates search queries, including 2 Facebook Marketplace queries
-- `compute_weighted_score(scores)` — applies the scoring weights
+- `compute_weighted_score(scores)` — applies scoring weights; `RED_FLAG_WEIGHT = 2.5` (penalty scale 0–10)
 - `score_to_tier(score)` — maps 0–100 to A/B/C/D
+- `_compute_dscr(asking, cash_flow, down_payment)` — locally computes DSCR and maps to 1–5 score using the standard 7%/6yr amortization formula; overrides Claude's dscr_score after parsing to prevent LLM arithmetic errors
 - `deep_dive(grok, candidate)` — Grok due diligence on a single listing
 - `market_enrich(grok, business)` — adds market context before scoring
 - `grok_call(grok, prompt)` — unified xai_sdk chat wrapper
 - `deduplicate(listings)` — cross-source dedup
+
+### `analyze.py`
+Scores an existing CSV of business listings. Uses the same DSCR seller-finance scoring model as `research.py` — weights, prompt schema, deal structure output, and local DSCR override are all unified. Optionally enriches each listing with live Grok market context (`--grok`).
+
+Key exports:
+- `build_extraction_prompt(business, program, market_context)` — same DSCR model as `research.py`; outputs `deal_structure` block alongside scores
+- `compute_weighted_score(scores)` — same weights and `RED_FLAG_WEIGHT` as `research.py`
+- `_compute_dscr(asking, cash_flow)` — same local DSCR override logic
+- `analyze_business(client, business, program)` — calls `llm_score_call`, parses, applies local DSCR override, returns scored dict
+
+### `calibrate.py`
+Autonomous scoring improvement loop. Proposes edits to `program.md`, re-scores a stable benchmark set, and commits only if the calibration metric improves.
+
+**Metric: `calibration_score = score_spread × normalized_tier_entropy`**
+- `score_spread` — std dev of `weighted_score` across the benchmark (higher = rubric discriminates better)
+- `tier_entropy` — Shannon entropy of A/B/C/D distribution, normalized to [0, 1] (higher = tiers are balanced)
+- Maximizing this composite number is the goal of each cycle, exactly as `val_bpb` is the goal in autoresearch
+
+**Loop:**
+1. Load `runs/benchmark.json` (12-listing stable test set: top 4 + mid 4 + bottom 4)
+2. Compute baseline `calibration_score`
+3. Send `program.md` + metrics + sample results to Claude; ask for a focused edit + confidence estimate
+4. Re-score the benchmark with the proposed `program.md` (skips Grok enrichment to isolate rubric effect; applies local DSCR override)
+5. Compute new `calibration_score`
+6. **Keep** if improvement ≥ 2% and agent confidence ≥ 55 → write `program.md` + commit + log
+7. **Revert** otherwise → log only
+
+Key exports:
+- `run_calibration_cycle(claude, budget, no_commit, verbose)` — one full cycle; returns `{decision, baseline_cs, new_cs, improvement_pct}`
+- `build_benchmark(force)` — builds/loads the 12-listing stable test set from all run data
+- `update_benchmark_from_run(run_results)` — called by `agent.py` after each research run; replaces weakest benchmark entry if new run produced a more extreme high or low example
+- `compute_calibration_score(results)` — the metric
+- `compute_metrics(results)` — full metrics dict (spread, entropy, mean, flag rate, tier dist)
+
+Usage:
+```bash
+uv run calibrate.py --stats           # show current benchmark metrics
+uv run calibrate.py --rounds 5        # run 5 compound improvement cycles
+uv run calibrate.py --history         # show calibration log
+uv run agent.py --calibrate           # research run then calibration
+uv run agent.py --calibrate-only      # calibration only, no Grok needed
+```
 
 ### `dedupe.py`
 Fuzzy cross-source deduplication. Normalizes names, uses token overlap to detect cross-site duplicates, merges higher-confidence data from duplicates before dropping them.
@@ -513,6 +563,8 @@ Each `agent.py` run writes to `runs/<YYYY-MM-DD_HHMMSS>/`:
 
 - `runs/seen.json` — type:location fingerprint counts across runs
 - `runs/findings.md` — log of A/B tier findings across runs
+- `runs/benchmark.json` — stable 12-listing test set used by `calibrate.py` (auto-maintained)
+- `runs/calibration_log.md` — per-cycle calibration history: baseline score, proposed score, decision (kept/reverted), commit SHA
 
 ### Dashboard job state
 
@@ -570,46 +622,165 @@ The stale check runs at two points:
 
 ## Scoring model
 
-Scores are 1–5 per dimension, then weighted:
+The scoring model encodes the seller-finance acquisition thesis from `program.md`: ~$50k down, seller carries the note, cash flow must service the debt. Both `research.py` (agent path) and `analyze.py` (CSV path) use identical weights and logic.
 
-| Dimension | Weight |
-|---|---|
-| ROI / Payback period | 25% |
-| Revenue multiple | 15% |
-| Profit margin | 15% |
-| Business age | 15% |
-| Owner independence | 15% |
-| Market position | 10% |
-| Red flag penalty | up to −25 |
+### Dimensions and weights
+
+Scores are 1–5 per dimension, weighted to 100:
+
+| Dimension | Weight | What it measures |
+|---|---|---|
+| DSCR (Debt Service Coverage Ratio) | 30% | Annual cash flow ÷ annual note payment. Primary viability signal. |
+| Seller finance likelihood | 20% | How likely the seller is to carry a note (boomer retirement signals, tenure, staff) |
+| Seller motivation | 15% | Retirement / health / lifestyle change signals — motivated sellers close faster |
+| Owner independence | 15% | Can a new owner step in without the business collapsing? |
+| Business age & stability | 10% | Years in operation with consistent performance |
+| Operational simplicity | 10% | How easy is it for a new owner to learn and run? |
+| Red flag penalty | up to −25 | Deducted after weighting (see below) |
 
 Final score is 0–100. Tiers: A (80+), B (60–79), C (40–59), D (<40).
 
-The dashboard shows tier breakdown as four tiles (A/B/C/D) when any tier has results.
+### DSCR calculation
+
+The DSCR score is the highest-weighted dimension (30%). Both the prompt and local code use the standard 7%/6yr amortization formula:
+
+```
+note_amount        = asking_price − down_payment (~$50k)
+annual_note_pmt    = note_amount × 0.07 / (1 − 1.07^−6)
+DSCR               = annual_cash_flow / annual_note_pmt
+```
+
+DSCR band → score mapping:
+
+| DSCR | Score |
+|---|---|
+| ≥ 2.5 | 5/5 |
+| 2.0–2.5 | 4/5 |
+| 1.5–2.0 | 3/5 |
+| 1.0–1.5 | 2/5 |
+| < 1.0 | 1/5 |
+
+**Local override**: After Claude returns a score, `_compute_dscr()` in both `research.py` and `analyze.py` recomputes DSCR from asking price and cash flow and overwrites Claude's `dscr_score`. This prevents LLM arithmetic errors from corrupting the highest-weight dimension.
+
+### Red flag penalty
+
+Individual flag values (from `program.md`) are summed into a raw penalty (0–10):
+
+| Flag | Penalty |
+|---|---|
+| Missing financials entirely | −2 |
+| Unclear sell reason + business < 5 years old | −2 |
+| Owner sole revenue generator | −2 |
+| Declining revenue trend mentioned | −2 |
+| Asking price >> stated revenue / investment | −1 |
+| Significant capex or renovation required | −1 |
+
+Deduction formula: `penalty × 2.5` (max 25 points). The `RED_FLAG_WEIGHT = 2.5` constant and the 0–10 schema in the prompt are intentionally aligned with the individual flag values in `program.md` so Claude can sum them directly.
 
 ### Hard rules (post-LLM caps)
 
-Applied in `apply_hard_rules()` after Claude scores, to prevent score inflation:
+Applied in `apply_hard_rules()` after scoring, to prevent score inflation:
 
 | Rule | Cap |
 |---|---|
-| Margin > 2× industry norm | −2 penalty, recomputed score |
-| Owner-only (independence ≤ 1) | Score capped at 74 |
+| Stated margin > 2× industry norm | −2 extra penalty, recomputed score |
+| Owner-only (independence score = 1) | Score capped at 74 (B-tier max) |
 | Estimated / unverified listing | Score capped at 79 (B-tier max) |
 | Missing cash flow | Score capped at 69 |
 | Very low financial confidence (<30) | Score capped at 49 |
 | Low financial confidence (30–55) | Score capped at 59–69 depending on cash flow |
 
+The dashboard shows tier breakdown as four tiles (A/B/C/D) when any tier has results.
+
 ---
 
 ## Cross-run memory
 
-autobiz maintains state across runs in two files:
+autobiz maintains three layers of state across runs:
 
-**`runs/seen.json`** — tracks how many times each `type:location` combo has been searched. The query builder in `agent.py` steers future queries away from over-explored combos (count ≥ 2).
+**`runs/seen.json`** — tracks how many times each `type:location` combo has been searched. The query builder in `agent.py` steers future queries away from over-explored combos (count ≥ 2). Prevents the agent from re-covering the same search space.
 
-**`runs/findings.md`** — appends the top A/B tier finds from each run. Future search queries include recent findings as "similar to these but different" context.
+**`runs/findings.md`** — appends the top A/B tier finds from each run. Future search queries include recent findings as "similar to these but different" context. Biases future discovery toward deal shapes that scored well historically.
 
-This is what prevents the system from surfacing the same listings run after run.
+**`runs/benchmark.json` + `runs/calibration_log.md`** — the calibration layer (see below). Tracks improvements to the scoring rubric itself across cycles.
+
+Together, `seen.json` and `findings.md` improve *where* the agent looks. The calibration layer improves *how it evaluates* what it finds.
+
+---
+
+## Autonomous scoring improvement
+
+### Comparison to autoresearch
+
+autobiz's calibration loop mirrors [autoresearch](https://github.com/karpathy/autoresearch) structurally:
+
+| autoresearch | autobiz |
+|---|---|
+| Agent edits `train.py` (model hyperparameters) | Agent edits `program.md` (scoring rubric) |
+| Metric: `val_bpb` — lower is better | Metric: `calibration_score` — higher is better |
+| Keep if metric strictly improves | Keep if improvement ≥ 2% and confidence ≥ 55 |
+| 5-minute training budget per cycle | ~5-minute rescore budget per cycle (12 listings × Claude) |
+| Git commits `train.py` improvements | Git commits `program.md` improvements |
+| Experiments log in git history | Cycle history in `runs/calibration_log.md` |
+
+### What `calibration_score` measures
+
+```
+calibration_score = score_spread × normalized_tier_entropy
+```
+
+- **score_spread** (std dev of weighted_scores on benchmark): is the rubric discriminating? A rubric where all listings score 60–70 fails to separate good deals from bad ones.
+- **tier_entropy** (Shannon entropy of A/B/C/D distribution, normalized to [0, 1]): is the distribution balanced? All-D = rubric too harsh; all-A/B = rubric too lenient.
+
+Maximizing this composite number is the stated goal of each calibration cycle.
+
+### What self-improves vs. what doesn't
+
+| Layer | Self-improves? | Mechanism |
+|---|---|---|
+| Search query coverage | ✓ | `seen.json` steers away from over-explored type:location combos |
+| Search direction | ✓ | `findings.md` biases toward historically high-scoring deal types |
+| Scoring rubric (weights, thresholds) | ✓ | `calibrate.py` edits `program.md` when `calibration_score` improves |
+| DSCR formula | ✗ | Hardcoded 7%/6yr amortization — intentional, reflects real seller-finance structure |
+| Ground-truth outcome validation | ✗ | No feedback loop from real purchases/verifications yet |
+
+### Running calibration
+
+```bash
+# Check current benchmark metrics without running a cycle
+uv run calibrate.py --stats
+
+# Run one cycle (propose → rescore → keep/revert)
+uv run calibrate.py
+
+# Run 5 compound cycles overnight (like autoresearch --rounds N)
+uv run calibrate.py --rounds 5
+
+# Show full calibration history
+uv run calibrate.py --history
+
+# Force rebuild the benchmark from all existing run data
+uv run calibrate.py --rebuild
+
+# Run calibration after a normal research run
+uv run agent.py --calibrate
+
+# Skip research entirely, just calibrate
+uv run agent.py --calibrate-only --calibrate-rounds 3
+```
+
+### Calibration log format
+
+Each cycle appends to `runs/calibration_log.md`:
+
+```
+## Cycle 1 — 2026-05-25 14:22 — KEPT
+- Baseline  calibration_score: 28.340  (spread 35.8, entropy 0.792)
+- Proposed  calibration_score: 31.120  (spread 38.2, entropy 0.816)
+- Change: Raised DSCR 3/5 threshold from 1.5→1.75; tightened owner-only cap to 69
+- Agent confidence: 78/100  Estimated: 10%  Actual: +9.8%
+- Commit: abc1234
+```
 
 ---
 

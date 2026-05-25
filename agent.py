@@ -673,6 +673,13 @@ def orchestrate(
 
     print(f"\n  Run artifacts: {run_dir}")
 
+    # Update benchmark with any extreme examples from this run
+    from calibrate import update_benchmark_from_run
+    if update_benchmark_from_run(results):
+        print("  [ Calibrate ] Benchmark updated with new extreme examples.")
+
+    return results
+
 
 # ---------------------------------------------------------------------------
 # Main
@@ -692,6 +699,9 @@ def main():
     parser.add_argument("--from-json", type=str, metavar="FILE", help="Skip discovery — score listings from a pre-scraped JSON file")
     parser.add_argument("--list-runs", action="store_true", help="Show git log of past research runs")
     parser.add_argument("--show-run", type=str, metavar="SHA", help="Print report from a past run")
+    parser.add_argument("--calibrate", action="store_true", help="Run a calibration cycle after the research run")
+    parser.add_argument("--calibrate-only", action="store_true", help="Skip research, run calibration only")
+    parser.add_argument("--calibrate-rounds", type=int, default=1, help="Number of calibration cycles (default: 1)")
     args = parser.parse_args()
 
     # Show past runs
@@ -717,12 +727,35 @@ def main():
     args.budget = args.budget if args.budget is not None else int(app_cfg["defaults"].get("budget_max", 250000))
     args.min_budget = args.min_budget if args.min_budget is not None else int(app_cfg["defaults"].get("budget_min", 75000))
     try:
-        grok = get_research_client(app_cfg)
+        _, claude = __import__("config").get_scoring_client(app_cfg)
     except ValueError as e:
         print(f"Error: {e}")
         sys.exit(1)
+
+    # Calibrate-only: skip research, just run calibration cycles
+    if args.calibrate_only:
+        from calibrate import run_calibration_cycle
+        print("=" * 62)
+        print("  autobiz — Calibration Only Mode")
+        print(f"  Cycles: {args.calibrate_rounds}  |  Commit: {'no' if args.no_commit else 'yes'}")
+        print("=" * 62)
+        kept = 0
+        for _ in range(args.calibrate_rounds):
+            result = run_calibration_cycle(
+                claude=claude,
+                budget=args.budget,
+                no_commit=args.no_commit,
+                verbose=True,
+            )
+            if result.get("decision") == "kept":
+                kept += 1
+            elif result.get("decision") == "error":
+                break
+        print(f"\n  Done — {kept}/{args.calibrate_rounds} cycles kept.")
+        return
+
     try:
-        _, claude = __import__("config").get_scoring_client(app_cfg)
+        grok = get_research_client(app_cfg)
     except ValueError as e:
         print(f"Error: {e}")
         sys.exit(1)
@@ -741,6 +774,26 @@ def main():
         verify_top=args.verify_top,
         from_json=args.from_json,
     )
+
+    # Optional calibration after research run
+    if args.calibrate:
+        from calibrate import run_calibration_cycle
+        print("\n" + "=" * 62)
+        print("  [ Post-Run Calibration ]")
+        print("=" * 62)
+        kept = 0
+        for _ in range(args.calibrate_rounds):
+            result = run_calibration_cycle(
+                claude=claude,
+                budget=args.budget,
+                no_commit=args.no_commit,
+                verbose=True,
+            )
+            if result.get("decision") == "kept":
+                kept += 1
+            elif result.get("decision") == "error":
+                break
+        print(f"\n  Calibration done — {kept}/{args.calibrate_rounds} cycles kept.")
 
 
 if __name__ == "__main__":

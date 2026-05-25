@@ -111,13 +111,20 @@ Distance to Philadelphia: {business.get('distance_to_philly_miles', 'Unknown')} 
 Description:
 {business.get('description', 'No description provided')}
 
-Your task:
+Assumed down payment: ${DOWN_PAYMENT:,}
+
+Your tasks:
 1. Extract all financial figures mentioned anywhere in the description (asking price, revenue, net income, cash flow, rent, etc.)
-2. Score this business on each parameter from the framework (1–5 scale per parameter)
-3. Apply red flag penalties
-4. Calculate the final weighted score out of 100
-5. Assign a tier: A (80–100), B (60–79), C (40–59), D (<40)
-6. Write a 2–3 sentence plain-English verdict
+2. Calculate the seller-finance deal structure:
+   - Note amount = asking_price - {DOWN_PAYMENT:,}
+   - Annual note payment ≈ note_amount × 0.07 / (1 - 1.07^-6)  [7% / 6yr amortization]
+   - DSCR = annual_cash_flow / annual_note_payment
+   - Monthly net = (annual_cash_flow - annual_note_payment) / 12
+3. Score on each parameter from the framework (1–5)
+4. Apply red flag penalties — sum the raw values from program.md (missing financials=-2, unclear reason + young biz=-2, price/revenue mismatch=-1, owner sole revenue generator=-2, declining revenue=-2, high capex=-1). Report the raw sum as penalty (0–10).
+5. Calculate the final weighted score out of 100
+6. Assign a tier: A (80–100), B (60–79), C (40–59), D (<40)
+7. Write a 2–3 sentence verdict focused on whether the deal cash-flows after debt service
 
 Respond ONLY with a valid JSON object matching this exact schema:
 {{
@@ -129,23 +136,31 @@ Respond ONLY with a valid JSON object matching this exact schema:
     "cash_flow_annual": number or null,
     "rent_monthly": number or null,
     "profit_margin_pct": number or null,
-    "roi_pct": number or null,
-    "revenue_multiple": number or null,
-    "years_in_operation": number or null,
+    "payback_years": number or null,
     "notes": "string — any relevant financial context extracted from text"
   }},
+  "deal_structure": {{
+    "down_payment": {DOWN_PAYMENT},
+    "note_amount": number or null,
+    "annual_note_payment": number or null,
+    "dscr": number or null,
+    "monthly_net_after_debt": number or null,
+    "structure_summary": "string — e.g. '$50k down, $100k note at 7%/6yr = $1,950/mo payment, $1,200/mo net'"
+  }},
   "scores": {{
-    "roi_payback": {{"score": 1-5, "reason": "string"}},
-    "revenue_multiple": {{"score": 1-5, "reason": "string"}},
-    "profit_margin": {{"score": 1-5, "reason": "string"}},
-    "business_age": {{"score": 1-5, "reason": "string"}},
+    "dscr_score": {{"score": 1-5, "reason": "string"}},
+    "seller_finance_likelihood": {{"score": 1-5, "reason": "string"}},
+    "seller_motivation": {{"score": 1-5, "reason": "string"}},
     "owner_independence": {{"score": 1-5, "reason": "string"}},
-    "market_position": {{"score": 1-5, "reason": "string"}},
-    "red_flags": {{"penalty": 0-5, "flags": ["list of flags found"]}}
+    "business_age": {{"score": 1-5, "reason": "string"}},
+    "operational_simplicity": {{"score": 1-5, "reason": "string"}},
+    "red_flags": {{"penalty": 0-10, "flags": ["list of flags found"]}}
   }},
   "weighted_score": number,
   "tier": "A" or "B" or "C" or "D",
-  "summary": "2-3 sentence verdict",
+  "seller_finance_signal": "string — evidence seller would carry a note, or 'None detected'",
+  "boomer_signal": "string — evidence of retirement/motivated seller, or 'None detected'",
+  "summary": "2-3 sentence verdict focused on deal viability after debt service",
   "key_strength": "string",
   "key_risk": "string"
 }}
@@ -159,13 +174,38 @@ Do not include any text outside the JSON object.
 # ---------------------------------------------------------------------------
 
 WEIGHTS = {
-    "roi_payback": 25,
-    "revenue_multiple": 15,
-    "profit_margin": 15,
-    "business_age": 15,
+    "dscr_score": 30,
+    "seller_finance_likelihood": 20,
+    "seller_motivation": 15,
     "owner_independence": 15,
-    "market_position": 10,
+    "business_age": 10,
+    "operational_simplicity": 10,
 }
+
+RED_FLAG_WEIGHT = 2.5  # penalty schema is 0–10 (sum of program.md individual flag values)
+
+DOWN_PAYMENT = 50000  # default assumed down payment
+
+
+def _compute_dscr(asking: float, cash_flow: float, down_payment: int = DOWN_PAYMENT) -> tuple[float, int]:
+    """Return (dscr, score_1_to_5) using the standard 7%/6yr amortization."""
+    note = max(0.0, asking - down_payment)
+    if note <= 0:
+        return float("inf"), 5
+    annual_pmt = note * 0.07 / (1 - 1.07 ** -6)
+    dscr = cash_flow / annual_pmt
+    if dscr >= 2.5:
+        score = 5
+    elif dscr >= 2.0:
+        score = 4
+    elif dscr >= 1.5:
+        score = 3
+    elif dscr >= 1.0:
+        score = 2
+    else:
+        score = 1
+    return dscr, score
+
 
 def compute_weighted_score(scores: dict) -> float:
     total = 0.0
@@ -173,7 +213,7 @@ def compute_weighted_score(scores: dict) -> float:
         raw = scores.get(key, {}).get("score", 1)
         total += (raw / 5) * weight
     penalty = scores.get("red_flags", {}).get("penalty", 0)
-    total = max(0, total - (penalty * 5))
+    total = max(0, total - (penalty * RED_FLAG_WEIGHT))
     return round(total, 1)
 
 
@@ -217,8 +257,25 @@ def analyze_business(
 
             result = json.loads(raw)
 
-            # Recompute weighted score locally to ensure consistency
             if "scores" in result:
+                # Override dscr_score locally to prevent Claude arithmetic errors
+                asking = result.get("asking_price_usd") or business.get("asking_price")
+                fin = result.get("extracted_financials", {})
+                cf = (
+                    fin.get("cash_flow_annual")
+                    or fin.get("net_income_annual")
+                    or business.get("cash_flow_annual")
+                )
+                if asking and cf:
+                    try:
+                        dscr_val, dscr_s = _compute_dscr(float(asking), float(cf))
+                        result["scores"].setdefault("dscr_score", {})["score"] = dscr_s
+                        result["scores"]["dscr_score"]["reason"] = (
+                            f"DSCR {dscr_val:.2f} (locally computed)"
+                        )
+                        result.setdefault("deal_structure", {})["dscr"] = round(dscr_val, 2)
+                    except (TypeError, ZeroDivisionError, ValueError):
+                        pass
                 result["weighted_score"] = compute_weighted_score(result["scores"])
                 result["tier"] = score_to_tier(result["weighted_score"])
 
