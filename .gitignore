@@ -34,6 +34,7 @@ data_*.csv
 data_*.json
 raw_source.json
 *_report.txt
+data_uploads/
 
 # Local agent instructions
 CLAUDE.md
