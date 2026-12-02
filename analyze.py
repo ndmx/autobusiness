@@ -5,10 +5,10 @@ Reads a CSV of business listings, uses Claude to extract financials and score
 each business against the criteria defined in program.md.
 
 Usage:
-    uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv
-    uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv --top 10
-    uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv --output results.json
-    uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv --tier A
+    uv run analyze.py --csv custom_data/business-listings.csv
+    uv run analyze.py --csv custom_data/business-listings.csv --top 10
+    uv run analyze.py --csv custom_data/business-listings.csv --output results.json
+    uv run analyze.py --csv custom_data/business-listings.csv --tier A
 """
 
 from __future__ import annotations

@@ -8,8 +8,8 @@ Pennsylvania-wide acquisition research.
 Install dependencies:
 
 ```bash
-cd /Users/ndmx0/AI/autobiz
-uv sync
+cd /Users/ndmx0/Codehub/AI/autobusiness
+uv sync --frozen --python 3.12
 ```
 
 API keys can live in either shell env, root `.env`, or `env/.env`.

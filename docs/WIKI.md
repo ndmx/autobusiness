@@ -2,6 +2,19 @@
 
 > Autonomous business listing discovery, scoring, and ranking — Philadelphia-first, PA-wide.
 
+## Workspace ownership
+
+`autobusiness/` is the canonical app; `../autobiz` is a compatibility symlink.
+See [consolidation notes](CONSOLIDATION.md) for the imported settings, datasets,
+legacy job manifests, and rollback snapshot. The loose workspace input is now
+`custom_data/business-listings.csv`, available through the existing data-source UI.
+`experiments/real-estate/` contains the related standalone ETL/dashboard with its
+own requirements and ignored runtime output. No application APIs or scoring flow changed.
+The experiment launcher resolves its own directory, accepts `.venv` or legacy
+`venv`, and stops on setup/ETL failure. Consolidation verification passed all 143
+business-app unit tests and five Flask route smoke checks; the relocated 50-row
+input is visible in the data-source list.
+
 ---
 
 ## Table of Contents

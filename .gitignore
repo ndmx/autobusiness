@@ -54,3 +54,7 @@ scrapes/*.json
 scrapes/*.csv
 custom_data/*.json
 custom_data/*.csv
+
+# Local run pointers and ad-hoc upload fixtures
+.last-run.json
+test_upload.csv

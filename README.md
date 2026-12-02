@@ -2,6 +2,11 @@
 
 *autoresearch, but for businesses.*
 
+This is the canonical AutoBiz app in the AI workspace. The sibling `autobiz` path
+is a compatibility symlink to this checkout. See [consolidation notes](docs/CONSOLIDATION.md)
+for preserved data and history. The [real-estate experiment](experiments/real-estate/README.md)
+is grouped here with its own environment and dashboard.
+
 Give autobiz a CSV of business listings and it autonomously analyzes each one against a set of viability parameters — extracting financials buried in descriptions, scoring every dimension, and ranking the batch from strongest to weakest.
 
 ## How it works
@@ -39,22 +44,22 @@ export ANTHROPIC_API_KEY=sk-ant-...
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # 3. Install dependencies
-cd autobiz && uv sync
+cd /Users/ndmx0/Codehub/AI/autobusiness && uv sync --frozen --python 3.12
 
 # 4. Run on the CSV
-uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv
+uv run analyze.py --csv custom_data/business-listings.csv
 
 # Show only top 10
-uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv --top 10
+uv run analyze.py --csv custom_data/business-listings.csv --top 10
 
 # Filter to Tier A only
-uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv --tier A
+uv run analyze.py --csv custom_data/business-listings.csv --tier A
 
 # Save results
-uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv --output results.json --report report.txt
+uv run analyze.py --csv custom_data/business-listings.csv --output results.json --report report.txt
 
 # Test on first 5 listings
-uv run analyze.py --csv ../j_mnirekmw25v4gb0tgn.csv --limit 5
+uv run analyze.py --csv custom_data/business-listings.csv --limit 5
 ```
 
 ## Philadelphia-first, PA-wide workflow
