@@ -203,7 +203,8 @@ def main():
     print(f"\n{'#':<4} {'Title':<44} {'Price':<10} {'Miles':<7} {'Source':<20}")
     print("-" * 92)
     for i, l in enumerate(listings[:20], 1):
-        price = f"${l['asking_price']:,}" if l.get("asking_price") else "N/A"
+        asking = as_int(l.get("asking_price"))
+        price = f"${asking:,}" if asking is not None else "N/A"
         name = (l.get("business_name") or "")[:42]
         miles = l.get("distance_to_philly_miles")
         miles = str(miles) if miles is not None else "?"

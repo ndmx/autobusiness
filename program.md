@@ -7,7 +7,7 @@ Edit this file to tune what "strong business" means to you.
 
 ## Investment Thesis
 
-**Down payment**: ~$50,000 (flexible — could be $30k–$80k depending on deal)
+**Down payment**: the lesser of this run's budget and $50,000. Use that exact amount for the note, DSCR, and monthly net.
 **Total acquisition budget**: Up to $250,000 asking price — seller financing covers the balance
 **Financing structure**: Seller carries a note for 5–7 years at 5–8% interest; cash flow services the debt
 **Seller profile**: Baby boomer / retirement sale preferred — motivated sellers are most open to seller financing
@@ -119,7 +119,7 @@ These rules override the weighted score:
 For each business produce:
 - **Score**: weighted total out of 100
 - **Tier**: A (80–100), B (60–79), C (40–59), D (< 40)
-- **DSCR**: debt service coverage ratio (cash flow / estimated annual note payment assuming ~$50k down)
+- **DSCR**: debt service coverage ratio (cash flow / annual note payment). The down payment is the lesser of the run budget and $50,000, the note rate is 7%, and the term is 6 years.
 - **Estimated deal structure**: down payment, note amount, monthly payment, monthly net after debt service
 - **Summary**: 2–3 sentence plain-English verdict
 - **Key Strength**: single best thing about this business

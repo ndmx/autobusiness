@@ -63,10 +63,9 @@ class DataTransformer:
         """Filter for Southeast Philadelphia ZIP codes"""
         initial_count = len(df)
         
-        # Convert ZIP codes to string and handle potential formatting issues
-        df['zip_code'] = df['zip_code'].astype(str).str.strip()
-        
-        # Filter for Southeast ZIP codes
+        # Keep a 5-digit ZIP. Values like 00000, 00191, or 19146.0 never match Philadelphia.
+        digits = df['zip_code'].astype(str).str.replace(r'\.0$', '', regex=True).str.replace(r'\D', '', regex=True)
+        df['zip_code'] = digits.str[:5]
         df_filtered = df[df['zip_code'].isin(self.southeast_zips)].copy()
         
         logger.info(f"Geographic filter: {initial_count} -> {len(df_filtered)} records")
@@ -86,10 +85,10 @@ class DataTransformer:
         initial_count = len(df)
         
         # Use total_consideration as primary price field
-        df['sale_price'] = df['total_consideration']
-        
-        # Remove records with missing or invalid prices
-        df = df.dropna(subset=['sale_price']).copy()
+        df['sale_price'] = pd.to_numeric(df['total_consideration'], errors='coerce')
+        non_positive = df['sale_price'].isna() | (df['sale_price'] <= 0)
+        logger.info(f"Dropped non-positive prices: {int(non_positive.sum())}")
+        df = df.loc[~non_positive].copy()
         
         # Filter out extreme values (likely data errors or non-arm's length sales)
         df = df[
@@ -119,9 +118,14 @@ class DataTransformer:
             start_date = pd.to_datetime(config.START_DATE, utc=True)
             df = df[df['document_date'] >= start_date].copy()
         
+        today = pd.Timestamp.now(tz='UTC')
         if config.END_DATE:
-            end_date = pd.to_datetime(config.END_DATE, utc=True)
-            df = df[df['document_date'] <= end_date].copy()
+            end_date = min(pd.to_datetime(config.END_DATE, utc=True), today)
+        else:
+            end_date = today
+        future = df['document_date'] > end_date
+        logger.info(f"Dropped dates after {end_date.date()}: {int(future.sum())}")
+        df = df.loc[~future].copy()
         
         logger.info(f"Date filter: {initial_count} -> {len(df)} records")
         return df
@@ -142,12 +146,15 @@ class DataTransformer:
     
     def _add_derived_fields(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add useful derived fields"""
-        # Extract date components
-        df['sale_year'] = df['document_date'].dt.year
-        df['sale_month'] = df['document_date'].dt.month
-        df['sale_quarter'] = df['document_date'].dt.quarter
-        df['sale_year_month'] = df['document_date'].dt.to_period('M')
-        df['sale_year_quarter'] = df['document_date'].dt.to_period('Q')
+        # Extract date components. Period conversion drops timezone, so use UTC wall time.
+        dates = df['document_date']
+        if getattr(dates.dt, "tz", None) is not None:
+            dates = dates.dt.tz_convert("UTC").dt.tz_localize(None)
+        df['sale_year'] = dates.dt.year
+        df['sale_month'] = dates.dt.month
+        df['sale_quarter'] = dates.dt.quarter
+        df['sale_year_month'] = dates.dt.to_period('M')
+        df['sale_year_quarter'] = dates.dt.to_period('Q')
         
         # Calculate days since recording
         df['days_to_record'] = (df['recording_date'] - df['document_date']).dt.days
@@ -186,6 +193,10 @@ class DataTransformer:
             Dict of aggregated DataFrames by time period
         """
         aggregations = {}
+        chart_df = df[df['likely_arms_length']].copy() if 'likely_arms_length' in df.columns else df
+        if chart_df.empty:
+            logger.info("No arm's-length sales available for price charts")
+            return aggregations
         
         for period in config.AGGREGATION_PERIODS:
             if period == 'monthly':
@@ -197,7 +208,7 @@ class DataTransformer:
             else:
                 continue
             
-            agg_data = df.groupby([group_col, 'zip_code']).agg({
+            agg_data = chart_df.groupby([group_col, 'zip_code']).agg({
                 'sale_price': ['count', 'median', 'mean', 'std'],
                 'likely_arms_length': 'sum',
                 'lat': 'mean',
@@ -213,8 +224,9 @@ class DataTransformer:
                 agg_data[group_col] = agg_data[group_col].astype(str)
             
             # Calculate additional metrics
-            agg_data['price_percentile_25'] = df.groupby([group_col, 'zip_code'])['sale_price'].quantile(0.25).values
-            agg_data['price_percentile_75'] = df.groupby([group_col, 'zip_code'])['sale_price'].quantile(0.75).values
+            grouped_price = chart_df.groupby([group_col, 'zip_code'])['sale_price']
+            agg_data['price_percentile_25'] = grouped_price.quantile(0.25).values
+            agg_data['price_percentile_75'] = grouped_price.quantile(0.75).values
             
             aggregations[period] = agg_data
         
@@ -222,8 +234,19 @@ class DataTransformer:
     
     def get_summary_stats(self, df: pd.DataFrame) -> Dict[str, Any]:
         """Generate summary statistics for transformed data"""
+        if df.empty:
+            return {
+                'total_sales': 0,
+                'arms_length_sales': 0,
+                'other_sales': 0,
+                'arms_length_percentage': 0,
+            }
+        arms = df[df['likely_arms_length']] if 'likely_arms_length' in df.columns else df.iloc[0:0]
+        other = len(df) - len(arms)
         return {
             'total_sales': len(df),
+            'arms_length_sales': int(len(arms)),
+            'other_sales': int(other),
             'date_range': {
                 'start': df['document_date'].min().strftime('%Y-%m-%d'),
                 'end': df['document_date'].max().strftime('%Y-%m-%d')
@@ -237,5 +260,6 @@ class DataTransformer:
             },
             'zip_code_distribution': df['zip_code'].value_counts().to_dict(),
             'yearly_sales_count': df['sale_year'].value_counts().sort_index().to_dict(),
-            'arms_length_percentage': (df['likely_arms_length'].sum() / len(df) * 100).round(2)
+            'arms_length_percentage': round((len(arms) / len(df) * 100), 2) if len(df) else 0,
+            'arms_length_median_price': None if arms.empty else arms['sale_price'].median(),
         }

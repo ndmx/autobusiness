@@ -27,6 +27,7 @@ from xai_sdk.chat import user as xai_user, system as xai_system
 
 from proximity import add_proximity_fields, assign_proximity_ranks
 from dedupe import dedupe_listings
+from listing_utils import as_int, assumed_down_payment
 
 # ---------------------------------------------------------------------------
 # Config
@@ -157,15 +158,19 @@ def market_enrich(grok: XaiClient, business: dict) -> str:
     """Get current market context for this business type."""
     btype = business.get("business_type", "small business")
     location = business.get("location", "United States")
-    asking = business.get("asking_price")
-    cf = business.get("cash_flow_annual")
+    asking = as_int(business.get("asking_price") or business.get("asking_price_usd"))
+    cf = as_int(
+        business.get("cash_flow_annual")
+        or business.get("annual_cash_flow")
+        or (business.get("extracted_financials") or {}).get("cash_flow_annual")
+    )
+    if asking is None or cf is None:
+        return "[market data skipped: asking price and cash flow must both be numbers]"
 
     query = (
-        f"I'm considering buying a {btype} in {location} for ${asking:,}" if asking
-        else f"I'm considering buying a {btype} in {location}"
+        f"I'm considering buying a {btype} in {location} for ${asking:,}"
+        f" with ${cf:,}/year cash flow"
     )
-    if cf:
-        query += f" with ${cf:,}/year cash flow"
 
     query += (
         ". Using current 2024-2025 market data, tell me:\n"
@@ -234,10 +239,10 @@ def build_scoring_prompt(business: dict, program: str, market_context: str, budg
     margin_norm = get_industry_margin_norm(business.get('business_type', ''))
     source_url = business.get('source_url', '')
     is_estimated = source_url == 'estimated' or source_url == ''
-    down_payment = min(budget, 50000)  # assumed down payment
+    down_payment = assumed_down_payment(budget)
     return f"""You are a business acquisition analyst. The buyer's model is:
-- Down payment: ~${down_payment:,} (flexible $30k–$80k)
-- Seller carries a note for the balance over 5–7 years at 6–8% interest
+- Down payment: ${down_payment:,}. Use this exact amount for the note, the DSCR, and the monthly net.
+- Seller carries a note for the balance at 7% over 6 years
 - Goal: cash flow must comfortably cover the annual note payment (DSCR ≥ 1.5) AND leave monthly income
 - Target businesses: $75k–$250k asking price, boomer seller willing to finance, staff in place
 
@@ -396,11 +401,11 @@ def score_business(
 
             if "scores" in result:
                 # Override dscr_score locally to prevent Claude arithmetic errors
-                down_payment = min(budget, 50000)
-                asking = result.get("asking_price_usd") or business.get("asking_price")
+                down_payment = assumed_down_payment(budget)
+                asking = as_int(result.get("asking_price_usd") or business.get("asking_price"))
                 fin = result.get("extracted_financials", {})
-                cf = fin.get("cash_flow_annual") or business.get("cash_flow_annual")
-                if asking and cf:
+                cf = as_int(fin.get("cash_flow_annual") or business.get("cash_flow_annual"))
+                if asking is not None and cf is not None:
                     try:
                         dscr_val, dscr_s = _compute_dscr(float(asking), float(cf), down_payment)
                         result["scores"].setdefault("dscr_score", {})["score"] = dscr_s
@@ -440,15 +445,17 @@ def deep_dive(grok: XaiClient, candidate: dict) -> str:
     name = candidate.get("business_name", "this business")
     btype = candidate.get("business_type", "small business")
     location = candidate.get("location", "")
-    asking = candidate.get("asking_price_usd") or candidate.get("asking_price")
+    asking = as_int(candidate.get("asking_price_usd") or candidate.get("asking_price"))
     fin = candidate.get("extracted_financials", {})
-    cf = fin.get("cash_flow_annual")
+    cf = as_int(fin.get("cash_flow_annual"))
 
-    prompt = (
-        f"I'm seriously considering buying '{name}', a {btype} in {location}. "
-        f"Asking price: ${asking:,}. Annual cash flow: ${cf:,}/year.\n\n" if (asking and cf)
-        else f"I'm seriously considering buying '{name}', a {btype} in {location}.\n\n"
-    )
+    if asking is not None and cf is not None:
+        prompt = (
+            f"I'm seriously considering buying '{name}', a {btype} in {location}. "
+            f"Asking price: ${asking:,}. Annual cash flow: ${cf:,}/year.\n\n"
+        )
+    else:
+        prompt = f"I'm seriously considering buying '{name}', a {btype} in {location}.\n\n"
     prompt += (
         "Do a thorough due diligence research using current web data:\n"
         "1. What questions should I ask the seller before committing?\n"

@@ -275,6 +275,34 @@ def main():
     if sales_df is None:
         st.error("Failed to load data. Please check if the pipeline has been run.")
         return
+
+    if "likely_arms_length" in sales_df.columns:
+        arms_flag = pd.to_numeric(sales_df["likely_arms_length"], errors="coerce").fillna(0).astype(int).astype(bool)
+        other_sales = int((~arms_flag).sum())
+        sales_df = sales_df.loc[arms_flag].copy()
+        st.caption(
+            f"Price charts use {len(sales_df):,} arm's-length sales. "
+            f"{other_sales:,} other deeds stay out of the medians."
+        )
+        if not sales_df.empty:
+            dated = sales_df.copy()
+            dated["document_date"] = pd.to_datetime(dated["document_date"], utc=True, errors="coerce")
+            dated = dated.dropna(subset=["document_date", "sale_price", "zip_code"])
+            dated["sale_year_month"] = dated["document_date"].dt.strftime("%Y-%m")
+            monthly_trends = (
+                dated.pivot_table(
+                    index="sale_year_month",
+                    columns="zip_code",
+                    values="sale_price",
+                    aggfunc="median",
+                )
+                .reset_index()
+            )
+            monthly_df = (
+                dated.groupby("sale_year_month")
+                .size()
+                .reset_index(name="sale_price_count")
+            )
     
     # Sidebar controls
     st.sidebar.header("📊 Dashboard Controls")

@@ -29,6 +29,7 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
+import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
@@ -38,11 +39,13 @@ from xai_sdk import Client as XaiClient
 
 from listing_utils import (
     assign_result_proximity_ranks,
+    assumed_down_payment,
     attach_listing_metadata,
     enrich_listing_for_philly,
     financial_confidence,
     financial_value_present,
     filter_and_rank_listings,
+    partition_scoreable,
     proximity_breakdown,
     source_breakdown,
 )
@@ -63,6 +66,19 @@ from research import (
 RUNS_DIR = Path(__file__).parent / "runs"
 SEEN_FILE = RUNS_DIR / "seen.json"
 FINDINGS_FILE = RUNS_DIR / "findings.md"
+_THREAD_GROK = threading.local()
+
+
+def worker_grok_client(fallback: XaiClient) -> XaiClient:
+    """One Grok client per worker thread. A shared client stalls when gRPC forks."""
+    if not isinstance(fallback, XaiClient):
+        return fallback
+    client = getattr(_THREAD_GROK, "client", None)
+    if client is None:
+        from config import get_research_client
+        client = get_research_client()
+        _THREAD_GROK.client = client
+    return client
 
 # ---------------------------------------------------------------------------
 # Git helpers
@@ -317,8 +333,8 @@ def build_search_queries_with_context(
     budget_k = budget // 1000
     min_k = max(1, min_budget // 1000)
 
-    # Seller-finance acquisition thesis: ~$50k down, seller carries note, CF services debt
-    down_k = 50  # assumed down payment in $k
+    # Seller-finance acquisition thesis: down payment is min(budget, $50k)
+    down_k = max(1, assumed_down_payment(budget) // 1000)
     max_k = budget_k  # max total asking price
     target_range = f"${min_k}000 to ${max_k}000"
 
@@ -385,7 +401,7 @@ def show_run(sha: str) -> str:
 
 def search_agent(grok: XaiClient, query: str, agent_id: int) -> tuple[int, list[dict]]:
     """A single search agent. Returns (agent_id, listings)."""
-    listings = discover_listings(grok, query, verbose=False)
+    listings = discover_listings(worker_grok_client(grok), query, verbose=False)
     return agent_id, listings
 
 
@@ -402,7 +418,7 @@ def scoring_agent(
     agent_id: int,
 ) -> tuple[int, dict]:
     """A single scoring agent. Returns (agent_id, result)."""
-    market_context = market_enrich(grok, business)
+    market_context = market_enrich(worker_grok_client(grok), business)
     prompt = build_scoring_prompt(business, program, market_context, budget)
 
     try:
@@ -524,26 +540,49 @@ def orchestrate(
     with open(run_dir / "discovered.json", "w") as f:
         json.dump(listings, f, indent=2)
 
+    scoreable, skipped = partition_scoreable(listings)
+    if skipped:
+        print(
+            f"  Skipping {len(skipped)} listings without a real source URL and a numeric asking price."
+        )
+    if not scoreable:
+        print("No listings have a real source URL and a numeric asking price. Scoring stopped.")
+        meta = {
+            "timestamp": timestamp,
+            "budget": budget,
+            "min_budget": min_budget,
+            "down_payment": assumed_down_payment(budget),
+            "biz_type": biz_type,
+            "location": location,
+            "total_found": len(listings),
+            "skipped_unscoreable": len(skipped),
+            "scored": 0,
+            "stage_seconds": stage_timings,
+        }
+        with open(run_dir / "meta.json", "w") as f:
+            json.dump(meta, f, indent=2)
+        return
+
     # --- Phase 2: Parallel Scoring Agents ---
     with timed_stage("scoring", stage_timings):
-        print(f"[ ScoringAgents ] Launching {len(listings)} scoring jobs (Claude + Grok)...")
-        results: list[dict] = [None] * len(listings)
-        max_workers = max(1, min(scoring_workers, len(listings)))
+        print(f"[ ScoringAgents ] Launching {len(scoreable)} scoring jobs (Claude + Grok)...")
+        results: list[dict] = [None] * len(scoreable)
+        max_workers = max(1, min(scoring_workers, len(scoreable)))
 
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             futures = {
                 executor.submit(scoring_agent, claude, grok, biz, program, budget, i): i
-                for i, biz in enumerate(listings)
+                for i, biz in enumerate(scoreable)
             }
             completed = 0
             for future in as_completed(futures):
                 agent_id, result = future.result()
-                results[agent_id] = attach_listing_metadata(result, listings[agent_id])
+                results[agent_id] = attach_listing_metadata(result, scoreable[agent_id])
                 completed += 1
                 name = result.get("business_name", "Unknown")[:45]
                 score = result.get("weighted_score", 0)
                 tier = result.get("tier", "?")
-                print(f"  [{completed}/{len(listings)}] [{tier}] {score:.0f}  {name}")
+                print(f"  [{completed}/{len(scoreable)}] [{tier}] {score:.0f}  {name}")
 
         results = [r for r in results if r is not None]
         results.sort(key=lambda x: x.get("weighted_score", 0), reverse=True)
@@ -622,8 +661,10 @@ def orchestrate(
         "rounds": rounds,
         "scoring_workers": scoring_workers,
         "verify_top": verify_top,
+        "down_payment": assumed_down_payment(budget),
         "total_found": len(listings),
         "unique_listings": len(listings),
+        "skipped_unscoreable": len(skipped),
         "scored": len(results),
         "stage_seconds": stage_timings,
         "source_breakdown": source_breakdown(listings),

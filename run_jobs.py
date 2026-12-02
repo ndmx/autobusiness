@@ -11,6 +11,11 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
+# gRPC's default poller keeps parent file descriptors alive across fork.
+# Set this before any worker imports the XAI client.
+os.environ.setdefault("GRPC_ENABLE_FORK_SUPPORT", "1")
+os.environ.setdefault("GRPC_POLL_STRATEGY", "poll")
+
 
 PROJECT_DIR = Path(__file__).parent
 JOB_DIR = PROJECT_DIR / "runs" / "web_jobs"
@@ -276,7 +281,8 @@ def start_run_job(kind: str, command: list[str]) -> tuple[dict, int]:
         log_file = open(log_path, "w", encoding="utf-8")
         env = os.environ.copy()
         env["AUTOBIZ_NO_BROWSER"] = "1"
-        env["GRPC_ENABLE_FORK_SUPPORT"] = "true"
+        env["GRPC_ENABLE_FORK_SUPPORT"] = "1"
+        env["GRPC_POLL_STRATEGY"] = "poll"
         env["GRPC_VERBOSITY"] = "ERROR"
         process = subprocess.Popen(
             command,
@@ -285,6 +291,8 @@ def start_run_job(kind: str, command: list[str]) -> tuple[dict, int]:
             stderr=subprocess.STDOUT,
             text=True,
             env=env,
+            close_fds=True,
+            start_new_session=True,
         )
         log_file.close()
         job = {

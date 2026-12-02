@@ -27,6 +27,7 @@ from xai_sdk import Client as XaiClient
 from xai_sdk.chat import user as xai_user
 
 from proximity import add_proximity_fields, assign_proximity_ranks
+from listing_utils import as_int, assumed_down_payment, partition_scoreable
 
 # ---------------------------------------------------------------------------
 # Config
@@ -75,7 +76,8 @@ def load_program() -> str:
     return PROGRAM_MD.read_text()
 
 
-def build_extraction_prompt(business: dict, program: str, market_context: str = "") -> str:
+def build_extraction_prompt(business: dict, program: str, market_context: str = "", budget: int = 250000) -> str:
+    down_payment = assumed_down_payment(budget)
     market_section = ""
     if market_context:
         market_section = f"""
@@ -111,12 +113,12 @@ Distance to Philadelphia: {business.get('distance_to_philly_miles', 'Unknown')} 
 Description:
 {business.get('description', 'No description provided')}
 
-Assumed down payment: ${DOWN_PAYMENT:,}
+Assumed down payment: ${down_payment:,}. Use this exact amount for the note, the DSCR, and the monthly net.
 
 Your tasks:
 1. Extract all financial figures mentioned anywhere in the description (asking price, revenue, net income, cash flow, rent, etc.)
 2. Calculate the seller-finance deal structure:
-   - Note amount = asking_price - {DOWN_PAYMENT:,}
+   - Note amount = asking_price - {down_payment:,}
    - Annual note payment ≈ note_amount × 0.07 / (1 - 1.07^-6)  [7% / 6yr amortization]
    - DSCR = annual_cash_flow / annual_note_payment
    - Monthly net = (annual_cash_flow - annual_note_payment) / 12
@@ -140,7 +142,7 @@ Respond ONLY with a valid JSON object matching this exact schema:
     "notes": "string — any relevant financial context extracted from text"
   }},
   "deal_structure": {{
-    "down_payment": {DOWN_PAYMENT},
+    "down_payment": {down_payment},
     "note_amount": number or null,
     "annual_note_payment": number or null,
     "dscr": number or null,
@@ -184,10 +186,9 @@ WEIGHTS = {
 
 RED_FLAG_WEIGHT = 2.5  # penalty schema is 0–10 (sum of program.md individual flag values)
 
-DOWN_PAYMENT = 50000  # default assumed down payment
-
-
-def _compute_dscr(asking: float, cash_flow: float, down_payment: int = DOWN_PAYMENT) -> tuple[float, int]:
+def _compute_dscr(asking: float, cash_flow: float, down_payment: int | None = None) -> tuple[float, int]:
+    if down_payment is None:
+        down_payment = assumed_down_payment(250000)
     """Return (dscr, score_1_to_5) using the standard 7%/6yr amortization."""
     note = max(0.0, asking - down_payment)
     if note <= 0:
@@ -237,12 +238,13 @@ def analyze_business(
     business: dict,
     program: str,
     grok_client: Optional[OpenAI] = None,
+    budget: int = 250000,
 ) -> dict:
     market_context = ""
     if grok_client:
         market_context = grok_enrich(grok_client, business)
 
-    prompt = build_extraction_prompt(business, program, market_context)
+    prompt = build_extraction_prompt(business, program, market_context, budget=budget)
 
     from config import llm_score_call
     for attempt in range(MAX_RETRIES):
@@ -259,16 +261,20 @@ def analyze_business(
 
             if "scores" in result:
                 # Override dscr_score locally to prevent Claude arithmetic errors
-                asking = result.get("asking_price_usd") or business.get("asking_price")
+                asking = as_int(result.get("asking_price_usd") or business.get("asking_price"))
                 fin = result.get("extracted_financials", {})
-                cf = (
+                cf = as_int(
                     fin.get("cash_flow_annual")
                     or fin.get("net_income_annual")
                     or business.get("cash_flow_annual")
                 )
                 if asking and cf:
                     try:
-                        dscr_val, dscr_s = _compute_dscr(float(asking), float(cf))
+                        dscr_val, dscr_s = _compute_dscr(
+                            float(asking),
+                            float(cf),
+                            assumed_down_payment(budget),
+                        )
                         result["scores"].setdefault("dscr_score", {})["score"] = dscr_s
                         result["scores"]["dscr_score"]["reason"] = (
                             f"DSCR {dscr_val:.2f} (locally computed)"
@@ -485,14 +491,22 @@ def main():
     assign_proximity_ranks(businesses)
     if args.limit:
         businesses = businesses[:args.limit]
-    print(f"Loaded {len(businesses)} businesses.\n")
+    budget = int(app_cfg["defaults"].get("budget_max", 250000))
+    businesses, skipped = partition_scoreable(businesses)
+    print(f"Loaded {len(businesses)} scoreable businesses.")
+    if skipped:
+        print(f"Skipped {len(skipped)} without a real source URL and a numeric asking price.")
+    if not businesses:
+        print("Nothing to score.")
+        return
+    print()
 
     results = []
     for i, biz in enumerate(businesses, 1):
         name = biz.get("business_name", "Unknown")[:60]
         print(f"[{i}/{len(businesses)}] Analyzing: {name}...")
         add_proximity_fields(biz)
-        result = analyze_business(client, biz, program, grok_client=grok_client)
+        result = analyze_business(client, biz, program, grok_client=grok_client, budget=budget)
         result["_source_url"] = biz.get("source_url") or biz.get("input_url", "")
         result["_location"] = biz.get("location", "")
         for field in ("city", "county", "distance_to_philly_miles", "proximity_bucket", "proximity_rank", "_source"):

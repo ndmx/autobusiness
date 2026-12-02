@@ -201,6 +201,7 @@ def rescore_benchmark(
     Applies local DSCR override after each Claude response.
     """
     from research import build_scoring_prompt, compute_weighted_score, score_to_tier, _compute_dscr
+    from listing_utils import as_int, assumed_down_payment
 
     results = []
     for i, biz in enumerate(benchmark, 1):
@@ -225,11 +226,11 @@ def rescore_benchmark(
                 result = json.loads(raw)
 
                 if "scores" in result:
-                    down_payment = min(budget, 50000)
-                    asking = result.get("asking_price_usd") or biz.get("asking_price")
+                    down_payment = assumed_down_payment(budget)
+                    asking = as_int(result.get("asking_price_usd") or biz.get("asking_price"))
                     fin = result.get("extracted_financials", {})
-                    cf = fin.get("cash_flow_annual") or biz.get("cash_flow_annual")
-                    if asking and cf:
+                    cf = as_int(fin.get("cash_flow_annual") or biz.get("cash_flow_annual"))
+                    if asking is not None and cf is not None:
                         try:
                             dscr_val, dscr_s = _compute_dscr(float(asking), float(cf), down_payment)
                             result["scores"].setdefault("dscr_score", {})["score"] = dscr_s

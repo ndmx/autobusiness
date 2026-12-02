@@ -207,15 +207,9 @@ monthly_net = (F - annual_payment) / 12
 With the common default max budget of `$250k`, `D` is `$50k`. If a run uses a
 budget below `$50k`, the down payment becomes that lower budget value.
 
-**Down payment mismatch with scoring prompt:** the Claude scoring prompt
-describes the down payment as "~$50,000 (flexible $30k–$80k)". Claude may
-therefore score DSCR against a different assumed down payment than what the code
-computes in `deal_structure`. The code always uses the fixed `min(budget,
-50000)` value. If Claude assumes a lower down payment, the note is larger, the
-annual payment is higher, and DSCR appears worse — potentially producing a lower
-`dscr_score` than the code's own deal structure would imply. This is a latent
-inconsistency between the LLM judgment and the deterministic formula. See
-Section 12, limitation 9.
+The scoring prompt, `program.md`, and the local DSCR override all use this same
+`D`. A run with a max budget below `$50k` uses that lower budget as the down
+payment.
 
 DSCR score:
 
@@ -420,10 +414,8 @@ manual dashboard startup.
 7. Payback years are reported but are not a deterministic hard filter.
 8. Red-flag penalties are capped by the scoring schema, so many simultaneous
    risks can compress into the same maximum penalty band.
-9. The Claude scoring prompt describes the down payment as "flexible $30k–$80k"
-   but the code always computes deal structure using `min(budget, 50000)`. Claude
-   may evaluate DSCR against a different assumed down payment than what appears
-   in the `deal_structure` output block, producing a `dscr_score` that does not
-   exactly match the code's own arithmetic. Aligning the prompt to use the exact
-   same fixed `D` value would remove this ambiguity.
+9. The scoring prompt and the local DSCR formula share one down payment,
+   `min(budget, 50000)`, at 7% over 6 years. The model can still describe the
+   deal in prose differently from that formula; the stored `dscr_score` is the
+   locally computed value.
 

@@ -27,13 +27,58 @@ LISTING_METADATA_FIELDS = [
 ]
 
 
+ASSUMED_DOWN_PAYMENT_CAP = 50_000
+UNREAL_SOURCE_URLS = {"", "estimated", "market estimate", "unknown", "n/a", "none", "not stated"}
+
+
 def as_int(value: Any) -> int | None:
     if value in (None, ""):
         return None
+    if isinstance(value, bool):
+        return None
     if isinstance(value, (int, float)):
+        if isinstance(value, float) and value != value:
+            return None
         return int(value)
-    cleaned = "".join(ch for ch in str(value) if ch.isdigit())
-    return int(cleaned) if cleaned else None
+    text = str(value).strip().replace(",", "").replace("$", "")
+    try:
+        return int(float(text))
+    except ValueError:
+        cleaned = "".join(ch for ch in text if ch.isdigit())
+        return int(cleaned) if cleaned else None
+
+
+def assumed_down_payment(budget: Any) -> int:
+    """Down payment shared by prompts, DSCR, and reports."""
+    amount = as_int(budget)
+    if amount is None or amount < 0:
+        amount = ASSUMED_DOWN_PAYMENT_CAP
+    return min(amount, ASSUMED_DOWN_PAYMENT_CAP)
+
+
+def has_real_source(item: dict) -> bool:
+    """A scoreable listing names an http(s) page, not an estimate or a blank source."""
+    url = str(item.get("source_url") or "").strip()
+    if url.lower() in UNREAL_SOURCE_URLS:
+        return False
+    return url.startswith("http://") or url.startswith("https://")
+
+
+def scoreable_listing(item: dict) -> bool:
+    """Score only listings with a real source URL and a positive numeric asking price."""
+    asking = as_int(item.get("asking_price") if item.get("asking_price") not in (None, "") else item.get("asking_price_usd"))
+    return has_real_source(item) and asking is not None and asking > 0
+
+
+def partition_scoreable(listings: list[dict]) -> tuple[list[dict], list[dict]]:
+    ready: list[dict] = []
+    skipped: list[dict] = []
+    for item in listings:
+        if scoreable_listing(item):
+            ready.append(item)
+        else:
+            skipped.append(item)
+    return ready, skipped
 
 
 def financial_value_present(value: Any) -> bool:
