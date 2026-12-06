@@ -13,6 +13,14 @@ dependencies = [
     "xai-sdk>=1.11.0",
 ]
 
+[project.optional-dependencies]
+desktop = [
+    "pywebview>=5.0",
+]
+
+[project.scripts]
+autobiz-app = "desktop_app:main"
+
 [dependency-groups]
 dev = [
     "pytest>=9.0.3",

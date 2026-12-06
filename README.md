@@ -34,6 +34,17 @@ Core files:
 - [Data Quality](docs/DATA_QUALITY.md)
 - [Extending autobiz](docs/EXTENDING.md)
 
+## Desktop app
+
+Native window around the local dashboard (macOS / Windows / Linux):
+
+```bash
+uv sync --extra desktop
+uv run autobiz-app
+```
+
+Bring your own API keys in Settings. Tag `autobiz-v*` releases build installers via GitHub Actions.
+
 ## Quick start
 
 ```bash
