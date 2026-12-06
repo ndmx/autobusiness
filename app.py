@@ -8,6 +8,7 @@ Opens the dashboard at: http://localhost:7860/dashboard
 """
 
 import os
+import sys
 import csv
 import json
 import threading
@@ -20,6 +21,7 @@ from werkzeug.utils import secure_filename
 import config as cfg
 from dashboard_data import dashboard_context
 from etl import combine_sources, delete_data_file, list_data_files, raw_source_status
+from memory_store import memory_summary, needs_onboarding, open_data_dir
 from run_jobs import (
     build_score_command,
     build_scrape_command,
@@ -100,14 +102,62 @@ def relative_project_path(path: Path) -> str:
 
 @app.route("/")
 def index():
+    if needs_onboarding():
+        return redirect(url_for("onboarding"))
     return redirect(url_for("dashboard"))
+
+
+@app.route("/onboarding", methods=["GET"])
+def onboarding():
+    if not needs_onboarding() and request.args.get("force") != "1":
+        return redirect(url_for("dashboard"))
+    current = cfg.load_config()
+    return render_template(
+        "onboarding.html",
+        cfg=current,
+        provider_models=cfg.provider_models_for_config(current),
+        provider_labels=cfg.provider_labels_for_config(current),
+        env_key_map=cfg.env_key_map_for_config(current),
+    )
 
 
 @app.route("/dashboard", methods=["GET"])
 def dashboard():
+    if needs_onboarding() and request.args.get("skip_onboarding") != "1":
+        return redirect(url_for("onboarding"))
     context = dashboard_context(request.args.get("source", ""))
     context["jobs"] = list_run_jobs()
+    context["onboarding_complete"] = not needs_onboarding()
     return render_template("dashboard.html", **context)
+
+
+@app.route("/memory", methods=["GET"])
+def memory():
+    return render_template("memory.html", memory=memory_summary())
+
+
+@app.route("/api/memory", methods=["GET"])
+def api_memory():
+    return jsonify({"ok": True, **memory_summary()})
+
+
+@app.route("/api/open-data", methods=["POST"])
+def api_open_data():
+    path = open_data_dir()
+    try:
+        if sys.platform == "darwin":
+            import subprocess
+
+            subprocess.Popen(["open", str(path)])
+        elif sys.platform.startswith("win"):
+            os.startfile(path)  # type: ignore[attr-defined]
+        else:
+            import subprocess
+
+            subprocess.Popen(["xdg-open", str(path)])
+        return jsonify({"ok": True, "path": str(path)})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e), "path": str(path)}), 500
 
 
 @app.route("/jobs/start-scrape", methods=["POST"])
@@ -309,6 +359,14 @@ def save():
         except (ValueError, TypeError) as e:
             return jsonify({"ok": False, "error": f"Invalid budget value: {e}"}), 400
 
+        # External / local agent link
+        agent = data.get("agent") if isinstance(data.get("agent"), dict) else {}
+        current["agent"] = {
+            "command": str(agent.get("command", current.get("agent", {}).get("command", ""))).strip(),
+            "notes": str(agent.get("notes", current.get("agent", {}).get("notes", ""))).strip(),
+            "enabled": bool(agent.get("enabled", current.get("agent", {}).get("enabled", False))),
+        }
+
         cfg.save_config(current)
         return jsonify({"ok": True})
 
@@ -362,6 +420,8 @@ def status():
             "has_key": bool(current["research"].get("api_key", "").strip()),
         },
         "defaults": current["defaults"],
+        "agent": current.get("agent", {}),
+        "needs_onboarding": needs_onboarding(current),
         "config_file_exists": cfg.CONFIG_PATH.exists(),
     }
     return jsonify(out)

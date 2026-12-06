@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoBiz — Memory</title>
+  <link rel="stylesheet" href="/static/dashboard.css?v=6">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <a class="brand" href="/dashboard">AutoBiz</a>
+      <p>Persistent local memory</p>
+    </div>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/memory" aria-current="page">Memory</a>
+      <a href="/settings">Settings</a>
+    </nav>
+  </header>
+
+  <main class="memory-page">
+    <section class="memory-hero">
+      <div>
+        <h1>What AutoBiz remembers</h1>
+        <p>
+          Runs, findings, and search fingerprints stay in <code>{{ memory.runs_dir }}</code>
+          on this machine. Nothing is uploaded by AutoBiz.
+        </p>
+      </div>
+      <button type="button" class="run-button" id="open-data">Open data folder</button>
+    </section>
+
+    <section class="summary-grid" aria-label="Memory summary">
+      <div class="summary-tile">
+        <span>Run folders</span>
+        <strong>{{ memory.runs|length }}</strong>
+      </div>
+      <div class="summary-tile">
+        <span>Seen fingerprints</span>
+        <strong>{{ memory.seen_count }}</strong>
+      </div>
+      <div class="summary-tile">
+        <span>Dashboard jobs</span>
+        <strong>{{ memory.jobs|length }}</strong>
+      </div>
+    </section>
+
+    <section class="memory-panel">
+      <h2>Recent runs</h2>
+      {% if memory.runs %}
+      <ul class="memory-list">
+        {% for run in memory.runs %}
+        <li>
+          <div>
+            <strong>{{ run.id }}</strong>
+            <small>{{ run.modified }}</small>
+          </div>
+          <div class="memory-links">
+            {% for artifact in run.artifacts %}
+            <a href="/jobs/artifact?path={{ artifact.path|urlencode }}" target="_blank" rel="noreferrer">{{ artifact.label }}</a>
+            {% endfor %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state">
+        <h2>No runs yet</h2>
+        <p>Start a scrape or score from the dashboard. Each finished agent run lands here.</p>
+        <a class="run-button" href="/dashboard">Go to dashboard</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="memory-panel">
+      <h2>Cross-run findings</h2>
+      {% if memory.findings_preview %}
+      <pre class="memory-pre">{{ memory.findings_preview }}</pre>
+      {% else %}
+      <p class="muted">No findings.md yet. High-tier deals from agent runs will appear here.</p>
+      {% endif %}
+    </section>
+
+    <section class="memory-panel">
+      <h2>Most-seen search shapes</h2>
+      {% if memory.top_seen %}
+      <ul class="memory-list compact">
+        {% for row in memory.top_seen %}
+        <li>
+          <strong>{{ row.key }}</strong>
+          <span>{{ row.count }}×</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">seen.json is empty until discovery runs update it.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("open-data").addEventListener("click", async () => {
+      const res = await fetch("/api/open-data", { method: "POST" });
+      const data = await res.json();
+      if (!data.ok) alert(data.error || data.path || "Could not open folder");
+    });
+  </script>
+</body>
+</html>

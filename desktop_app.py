@@ -1,8 +1,13 @@
 """
 AutoBiz desktop shell — native window around the local Flask dashboard.
 
+Preferred: Tauri shell in desktop/ (architecture B).
+Fallback: pywebview with a native menu bar.
+
     uv sync --extra desktop
-    uv run autobiz-app
+    uv run autobiz desktop
+    # or
+    cd desktop && npm install && npm run tauri dev
 """
 
 from __future__ import annotations
@@ -13,6 +18,7 @@ import socket
 import sys
 import threading
 import time
+import webbrowser
 
 # Ensure project root imports work when frozen or run as a script.
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -53,6 +59,45 @@ def _start_flask(port: int) -> None:
     app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False, threaded=True)
 
 
+def _open_data_folder() -> None:
+    from memory_store import open_data_dir
+
+    path = open_data_dir()
+    if sys.platform == "darwin":
+        os.system(f'open "{path}"')
+    elif sys.platform.startswith("win"):
+        os.startfile(path)  # type: ignore[attr-defined]
+    else:
+        os.system(f'xdg-open "{path}"')
+
+
+def _build_menu(window, base: str):
+    try:
+        from webview.menu import Menu, MenuAction, MenuSeparator
+    except Exception:
+        return None
+
+    def go(path: str):
+        def _inner():
+            window.load_url(f"{base}{path}")
+
+        return _inner
+
+    return [
+        Menu(
+            "File",
+            [
+                MenuAction("Dashboard", go("/dashboard")),
+                MenuAction("Settings", go("/settings")),
+                MenuAction("Memory", go("/memory")),
+                MenuSeparator(),
+                MenuAction("Open Data Folder", _open_data_folder),
+                MenuAction("Quit", window.destroy),
+            ],
+        )
+    ]
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="AutoBiz desktop app")
     parser.add_argument("--port", type=int, default=0, help="Dashboard port (0 = auto)")
@@ -63,20 +108,20 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
     port = args.port or _free_port(7860)
-    url = f"http://127.0.0.1:{port}/dashboard"
+    base = f"http://127.0.0.1:{port}"
+    url = f"{base}/"
 
     thread = threading.Thread(target=_start_flask, args=(port,), daemon=True)
     thread.start()
-    if not _wait(url):
+    if not _wait(f"{base}/status"):
         print("AutoBiz dashboard failed to start", file=sys.stderr)
         raise SystemExit(1)
 
     print(f"AutoBiz desktop → {url}")
     print("Bring your own API keys in Settings. Runs stay on this machine.")
+    print("Prefer the Tauri shell? cd desktop && npm install && npm run tauri dev")
 
     if args.browser:
-        import webbrowser
-
         webbrowser.open(url)
         thread.join()
         return
@@ -89,8 +134,6 @@ def main(argv: list[str] | None = None) -> None:
             "Falling back to your default browser.",
             file=sys.stderr,
         )
-        import webbrowser
-
         webbrowser.open(url)
         thread.join()
         return
@@ -102,7 +145,11 @@ def main(argv: list[str] | None = None) -> None:
         height=860,
         min_size=(900, 600),
     )
-    webview.start()
+    menu = _build_menu(window, base)
+    if menu is not None:
+        webview.start(menu=menu)
+    else:
+        webview.start()
 
 
 if __name__ == "__main__":

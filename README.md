@@ -34,16 +34,30 @@ Core files:
 - [Data Quality](docs/DATA_QUALITY.md)
 - [Extending autobiz](docs/EXTENDING.md)
 
-## Desktop app
+## Desktop app + CLI
 
-Native window around the local dashboard (macOS / Windows / Linux):
+AutoBiz is a local product: own window, BYO keys, runs and memory on disk.
 
 ```bash
 uv sync --extra desktop
-uv run autobiz-app
+
+# Preferred shell (architecture B): Tauri window + native File menu
+cd desktop && npm install && npm run tauri:dev
+
+# Fallback native window (pywebview + menu)
+uv run autobiz desktop
+
+# CLI (same config + runs/ memory)
+uv run autobiz memory
+uv run autobiz scrape
+uv run autobiz score --source data_pa_wide.json
+uv run autobiz open-data
+uv run autobiz config-path
 ```
 
-Bring your own API keys in Settings. Tag `autobiz-v*` releases build installers via GitHub Actions.
+First launch walks through connecting a scoring key. Dashboard, Memory, and
+Settings are in the nav and the desktop File menu. Tag `autobiz-v*` releases
+publish platform binaries (engine + Tauri when CI allows) via GitHub Actions.
 
 ## Quick start
 

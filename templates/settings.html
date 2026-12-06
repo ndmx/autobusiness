@@ -4,15 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>autobiz — Settings</title>
-  <link rel="stylesheet" href="/static/settings.css">
+  <link rel="stylesheet" href="/static/dashboard.css?v=6">
+  <link rel="stylesheet" href="/static/settings.css?v=6">
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="logo">autobiz</div>
-      <div class="header-sub">Model &amp; API Settings</div>
-      <a class="header-link button-link" href="/dashboard">Back to Dashboard</a>
+  <header class="topbar">
+    <div>
+      <a class="brand" href="/dashboard">AutoBiz</a>
+      <p>Keys, models, and agent link</p>
     </div>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/memory">Memory</a>
+      <a href="/settings" aria-current="page">Settings</a>
+    </nav>
   </header>
 
   <main>
@@ -172,7 +177,7 @@
     <section class="card">
       <div class="card-header">
         <h2>Run Defaults</h2>
-        <p class="card-desc">Pre-fill <code>--location</code> and <code>--budget</code> when running <code>agent.py</code> without flags.</p>
+        <p class="card-desc">Pre-fill location and budget for scrape/score jobs.</p>
       </div>
 
       <div class="field-group">
@@ -195,10 +200,37 @@
       </div>
     </section>
 
+    <!-- ── Agent link ── -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Your agent</h2>
+        <p class="card-desc">
+          Optionally point AutoBiz at a local harness or CLI you already use.
+          AutoBiz keeps keys and runs on this machine; this is a bookmark for your workflow.
+        </p>
+      </div>
+      <div class="field-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="agent_enabled" {% if cfg.agent.enabled %}checked{% endif %}>
+          Enable custom agent link
+        </label>
+      </div>
+      <div class="field-group">
+        <label for="agent_command">Command or path</label>
+        <input type="text" id="agent_command" value="{{ cfg.agent.command }}"
+               placeholder="e.g. /usr/local/bin/my-agent  or  uv run my_agent">
+      </div>
+      <div class="field-group">
+        <label for="agent_notes">Notes</label>
+        <textarea id="agent_notes" rows="3" placeholder="How you use this agent with AutoBiz">{{ cfg.agent.notes }}</textarea>
+      </div>
+    </section>
+
     <!-- ── Save ── -->
     <div class="save-bar">
       <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
       <a class="btn btn-secondary nav-btn" href="/dashboard">Back to Dashboard</a>
+      <a class="btn btn-secondary nav-btn" href="/onboarding?force=1">First-run setup</a>
       {% if last_saved %}
       <span class="last-saved">Last saved: {{ last_saved }}</span>
       {% endif %}
@@ -383,6 +415,11 @@
         location:    document.getElementById("location").value.trim(),
         budget_min:  parseInt(document.getElementById("budget_min").value) || 0,
         budget_max:  parseInt(document.getElementById("budget_max").value) || 0,
+        agent: {
+          enabled: document.getElementById("agent_enabled").checked,
+          command: document.getElementById("agent_command").value.trim(),
+          notes: document.getElementById("agent_notes").value.trim(),
+        },
       };
 
       try {

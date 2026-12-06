@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoBiz — Get started</title>
+  <link rel="stylesheet" href="/static/dashboard.css?v=6">
+  <link rel="stylesheet" href="/static/settings.css?v=6">
+</head>
+<body class="onboarding-body">
+  <main class="onboarding">
+    <p class="product-kicker">AutoBiz</p>
+    <h1>Connect a model, then run your first pass.</h1>
+    <p class="lede">
+      Keys stay on this computer. Pick a scoring provider, paste an API key, and
+      you are ready to scrape and rank listings.
+    </p>
+
+    <ol class="setup-steps" aria-label="Setup steps">
+      <li class="active"><span>1</span> Add scoring key</li>
+      <li><span>2</span> Choose model</li>
+      <li><span>3</span> Open dashboard</li>
+    </ol>
+
+    <form id="onboard-form" class="onboard-card" autocomplete="off">
+      <div class="field-group">
+        <label for="scoring_provider">Provider</label>
+        <select id="scoring_provider">
+          {% for p in provider_models %}
+          <option value="{{ p }}" {% if cfg.scoring.provider == p %}selected{% endif %}>
+            {{ provider_labels[p] }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="scoring_model">Model</label>
+        <input id="scoring_model" type="text" list="model-list"
+               value="{{ cfg.scoring.model }}" placeholder="e.g. claude-sonnet-4-6">
+        <datalist id="model-list">
+          {% for m in provider_models[cfg.scoring.provider] %}
+          <option value="{{ m }}">
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div class="field-group">
+        <label for="scoring_api_key">API key</label>
+        <input id="scoring_api_key" type="password" placeholder="Paste your key"
+               autocomplete="off">
+        <p class="field-hint">
+          Or export <code id="env-hint">{{ env_key_map[cfg.scoring.provider] }}</code>
+          in your shell before launching.
+        </p>
+      </div>
+
+      <p id="onboard-error" class="form-error" hidden></p>
+
+      <div class="onboard-actions">
+        <button type="submit" class="run-button" id="save-continue">Save &amp; continue</button>
+        <button type="button" class="run-button secondary" id="test-key">Test connection</button>
+        <a class="text-link" href="/dashboard?skip_onboarding=1">Skip for now</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const providerModels = {{ provider_models | tojson }};
+    const envKeyMap = {{ env_key_map | tojson }};
+    const provider = document.getElementById("scoring_provider");
+    const model = document.getElementById("scoring_model");
+    const modelList = document.getElementById("model-list");
+    const keyInput = document.getElementById("scoring_api_key");
+    const envHint = document.getElementById("env-hint");
+    const errorEl = document.getElementById("onboard-error");
+
+    function refreshModels() {
+      const list = providerModels[provider.value] || [];
+      modelList.innerHTML = list.map((m) => `<option value="${m}">`).join("");
+      if (!model.value && list[0]) model.value = list[0];
+      envHint.textContent = envKeyMap[provider.value] || "";
+    }
+    provider.addEventListener("change", refreshModels);
+
+    function showError(msg) {
+      errorEl.hidden = !msg;
+      errorEl.textContent = msg || "";
+    }
+
+    document.getElementById("test-key").addEventListener("click", async () => {
+      showError("");
+      const res = await fetch("/test-key", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: provider.value,
+          model: model.value,
+          api_key: keyInput.value,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) showError(data.error || "Connection failed");
+      else showError("");
+      if (data.ok) alert("Connection works.");
+    });
+
+    document.getElementById("onboard-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showError("");
+      if (!keyInput.value.trim()) {
+        showError("Paste an API key, or skip and set one in Settings later.");
+        return;
+      }
+      const res = await fetch("/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scoring_provider: provider.value,
+          scoring_model: model.value,
+          scoring_api_key: keyInput.value,
+          research_provider: {{ cfg.research.provider | tojson }},
+          research_model: {{ cfg.research.model | tojson }},
+          research_api_key: "",
+          location: {{ cfg.defaults.location | tojson }},
+          budget_min: {{ cfg.defaults.budget_min }},
+          budget_max: {{ cfg.defaults.budget_max }},
+          providers: [],
+          agent: { command: "", notes: "", enabled: false },
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showError(data.error || "Could not save settings");
+        return;
+      }
+      window.location.href = "/dashboard";
+    });
+  </script>
+</body>
+</html>

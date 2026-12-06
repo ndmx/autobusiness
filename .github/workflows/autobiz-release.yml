@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  build-engine:
     strategy:
       fail-fast: false
       matrix:
@@ -29,13 +29,19 @@ jobs:
         with:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v4
-      - name: Package
+      - name: Package engine + desktop fallback
         shell: bash
         run: |
           uv sync --extra desktop
           uv pip install pyinstaller
           uv run pyinstaller --noconfirm --onefile --name AutoBiz \
-            --hidden-import flask --hidden-import desktop_app desktop_app.py
+            --hidden-import flask \
+            --hidden-import desktop_app \
+            --hidden-import memory_store \
+            --hidden-import cli \
+            --add-data "templates:templates" \
+            --add-data "static:static" \
+            desktop_app.py
           mkdir -p release
           if [[ "${{ runner.os }}" == "Windows" ]]; then
             cp dist/AutoBiz.exe "release/${{ matrix.artifact }}.exe"
@@ -48,8 +54,62 @@ jobs:
           name: ${{ matrix.artifact }}
           path: release/*
           if-no-files-found: error
+
+  build-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            artifact: AutoBiz-tauri-macos
+          - os: ubuntu-22.04
+            artifact: AutoBiz-tauri-linux
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Linux webkit deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Build Tauri
+        shell: bash
+        run: |
+          uv sync --extra desktop
+          cd desktop
+          npm ci || npm install
+          npm run tauri build
+          mkdir -p ../release-tauri
+          if [[ "${{ runner.os }}" == "macOS" ]]; then
+            find src-tauri/target/release/bundle -type f \( -name "*.dmg" -o -name "*.app" \) | head -5
+            cp -R src-tauri/target/release/bundle/dmg/*.dmg ../release-tauri/ 2>/dev/null || true
+            cp src-tauri/target/release/autobiz-desktop ../release-tauri/AutoBiz-tauri-macos-arm64 || true
+            chmod +x ../release-tauri/* || true
+          else
+            cp src-tauri/target/release/bundle/appimage/*.AppImage ../release-tauri/ 2>/dev/null || true
+            cp src-tauri/target/release/autobiz-desktop ../release-tauri/AutoBiz-tauri-linux-x64 || true
+            chmod +x ../release-tauri/* || true
+          fi
+          ls -la ../release-tauri
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ${{ matrix.artifact }}
+          path: release-tauri/*
+          if-no-files-found: warn
+
   publish:
-    needs: build
+    needs: [build-engine, build-tauri]
     if: always() && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:

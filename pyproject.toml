@@ -19,7 +19,39 @@ desktop = [
 ]
 
 [project.scripts]
+autobiz = "cli:main"
 autobiz-app = "desktop_app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["source_adapters"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"cli.py" = "cli.py"
+"desktop_app.py" = "desktop_app.py"
+"app.py" = "app.py"
+"config.py" = "config.py"
+"memory_store.py" = "memory_store.py"
+"dashboard_data.py" = "dashboard_data.py"
+"run_jobs.py" = "run_jobs.py"
+"etl.py" = "etl.py"
+"agent.py" = "agent.py"
+"scraper.py" = "scraper.py"
+"analyze.py" = "analyze.py"
+"listing_utils.py" = "listing_utils.py"
+"proximity.py" = "proximity.py"
+"reporting.py" = "reporting.py"
+"dedupe.py" = "dedupe.py"
+"field_extract.py" = "field_extract.py"
+"calibrate.py" = "calibrate.py"
+"templates" = "templates"
+"static" = "static"
+
+[tool.uv]
+package = true
 
 [dependency-groups]
 dev = [

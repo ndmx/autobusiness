@@ -4,16 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>autobiz - Dashboard</title>
-  <link rel="stylesheet" href="/static/dashboard.css?v=5">
+  <link rel="stylesheet" href="/static/dashboard.css?v=6">
 </head>
 <body>
   <header class="topbar">
     <div>
-      <a class="brand" href="/dashboard">autobiz</a>
-      <p>Philadelphia-first acquisition board</p>
+      <a class="brand" href="/dashboard">AutoBiz</a>
+      <p>Find, score, and review acquisition targets — locally</p>
     </div>
     <nav>
       <a href="/dashboard" aria-current="page">Dashboard</a>
+      <a href="/memory">Memory</a>
       <a href="/settings">Settings</a>
     </nav>
   </header>
@@ -110,14 +111,13 @@
 
     <section class="run-panel" aria-label="Run controls">
       <div class="run-panel-head">
-        <h2>Start a Fresh Run</h2>
-        <p>Scrape with saved defaults, import your own file, or score the selected dataset.</p>
+        <h2>What do you want to do?</h2>
+        <p>One primary path: scrape fresh listings, then score. Or upload your own file first.</p>
       </div>
-      <div class="run-card run-actions">
-        <h3>Scrape</h3>
-        <p>Pull fresh listings. Each run saves a timestamped snapshot — no data is overwritten.</p>
-        <p class="run-note">✓ Each scrape is saved as a versioned snapshot in <code>scrapes/</code>.</p>
-        <button type="button" class="run-button" data-job="scrape">Start New Scrape</button>
+      <div class="run-card run-actions primary-action">
+        <h3>Scrape listings</h3>
+        <p>Pull fresh listings with your saved location and budget. Snapshots are versioned — nothing is overwritten.</p>
+        <button type="button" class="run-button" data-job="scrape">Start scrape</button>
       </div>
       <div class="run-card run-actions">
         <h3>Score</h3>
@@ -252,7 +252,7 @@
       {% else %}
       <div class="empty-state">
         <h2>No listings yet</h2>
-        <p>Run <code>uv run scraper.py --location "Pennsylvania" --json data_pa_wide.json</code>, then refresh this page.</p>
+        <p>Hit <strong>Start scrape</strong> above, or upload a CSV/JSON. When results land, they show up here automatically.</p>
       </div>
       {% endif %}
     </section>
