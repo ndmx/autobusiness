@@ -223,6 +223,7 @@
       <div id="updates_actions" class="field-group" hidden>
         <p id="updates_detail" class="field-hint"></p>
         <a class="btn btn-primary" id="updates_download" href="#" target="_blank" rel="noreferrer">Download update</a>
+        <button type="button" class="btn btn-primary" id="updates_restart">Quit app to reopen</button>
         <button type="button" class="btn btn-secondary" id="updates_dismiss">Dismiss</button>
       </div>
     </section>
@@ -498,7 +499,7 @@
       if (data.update_available) {
         updatesResult.textContent = `Update available: ${data.latest_tag}`;
         updatesResult.className = "test-result success";
-        updatesDetail.textContent = `You are on v${data.current_version}. Install with the one-liner or download the build for your OS, then reopen AutoBiz.`;
+        updatesDetail.textContent = `You are on v${data.current_version}. Download/install the new build, then click Quit app to reopen — that only closes AutoBiz; you open it again yourself.`;
         updatesDownload.href = data.release_url;
         updatesActions.hidden = false;
       } else {
@@ -529,6 +530,17 @@
       });
       updatesActions.hidden = true;
       updatesResult.textContent = "Dismissed for this release";
+    });
+
+    document.getElementById("updates_restart").addEventListener("click", async () => {
+      updatesResult.textContent = "Quitting… open AutoBiz again after it closes.";
+      updatesResult.className = "test-result";
+      try {
+        await fetch("/api/updates/quit", { method: "POST" });
+      } catch (_) {
+        /* connection drops when the process exits */
+      }
+      try { window.close(); } catch (_) {}
     });
   </script>
 </body>

@@ -12,6 +12,7 @@ import sys
 import csv
 import json
 import threading
+import time
 import webbrowser
 from pathlib import Path
 
@@ -478,6 +479,18 @@ def api_updates_status():
         out.update(check)
         out["dismissed"] = updates.get("dismissed_tag") == check.get("latest_tag")
     return jsonify(out)
+
+
+@app.route("/api/updates/quit", methods=["POST"])
+def api_updates_quit():
+    """User-initiated quit so they can reopen the newly installed build."""
+
+    def _exit() -> None:
+        time.sleep(0.5)
+        os._exit(0)
+
+    threading.Thread(target=_exit, daemon=True).start()
+    return jsonify({"ok": True, "message": "Quitting AutoBiz — open it again to use the new build."})
 
 
 if __name__ == "__main__":

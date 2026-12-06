@@ -53,6 +53,7 @@
       </div>
       <div class="update-banner-actions">
         <a class="run-button" id="update-banner-link" href="#" target="_blank" rel="noreferrer">Get update</a>
+        <button type="button" class="run-button" id="update-banner-restart">Quit app to reopen</button>
         <button type="button" class="run-button secondary" id="update-banner-dismiss">Later</button>
       </div>
     </div>
@@ -498,6 +499,12 @@
             body: JSON.stringify({ dismiss: true }),
           });
           banner.hidden = true;
+        });
+        document.getElementById("update-banner-restart").addEventListener("click", async () => {
+          try {
+            await fetch("/api/updates/quit", { method: "POST" });
+          } catch (_) {}
+          try { window.close(); } catch (_) {}
         });
       } catch (_) {
         /* offline / rate limit — ignore */
