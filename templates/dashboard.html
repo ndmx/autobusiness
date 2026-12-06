@@ -46,6 +46,16 @@
   </div>
 
   <main>
+    <div id="update-banner" class="update-banner" hidden>
+      <div>
+        <strong>Update available</strong>
+        <span id="update-banner-text"></span>
+      </div>
+      <div class="update-banner-actions">
+        <a class="run-button" id="update-banner-link" href="#" target="_blank" rel="noreferrer">Get update</a>
+        <button type="button" class="run-button secondary" id="update-banner-dismiss">Later</button>
+      </div>
+    </div>
     <section class="controls" aria-label="Dataset controls">
       <form method="get" class="source-form">
         <label for="source">Dataset</label>
@@ -470,6 +480,29 @@
     });
 
     loadDataSources();
+
+    (async function maybeShowUpdateBanner() {
+      try {
+        const res = await fetch("/api/updates/status");
+        const data = await res.json();
+        if (!data.ok || !data.update_available || data.dismissed) return;
+        const banner = document.getElementById("update-banner");
+        document.getElementById("update-banner-text").textContent =
+          `v${data.current_version} → ${data.latest_tag}`;
+        document.getElementById("update-banner-link").href = data.release_url;
+        banner.hidden = false;
+        document.getElementById("update-banner-dismiss").addEventListener("click", async () => {
+          await fetch("/api/updates/check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dismiss: true }),
+          });
+          banner.hidden = true;
+        });
+      } catch (_) {
+        /* offline / rate limit — ignore */
+      }
+    })();
   </script>
 </body>
 </html>

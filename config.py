@@ -44,6 +44,11 @@ DEFAULTS = {
         "notes": "",
         "enabled": False,
     },
+    "updates": {
+        "automatic": False,
+        "last_checked": "",
+        "dismissed_tag": "",
+    },
     "providers": [],
 }
 
@@ -217,7 +222,7 @@ def load_config() -> dict:
     if CONFIG_PATH.exists():
         try:
             saved = json.loads(CONFIG_PATH.read_text())
-            for section in ("scoring", "research", "defaults", "agent"):
+            for section in ("scoring", "research", "defaults", "agent", "updates"):
                 if section in saved and isinstance(saved[section], dict):
                     cfg[section].update(saved[section])
             cfg["providers"] = clean_provider_configs(saved.get("providers", []))
@@ -234,6 +239,12 @@ def save_config(data: dict) -> None:
         "command": str(agent.get("command", "")).strip(),
         "notes": str(agent.get("notes", "")).strip(),
         "enabled": bool(agent.get("enabled")),
+    }
+    updates = data.get("updates") or {}
+    data["updates"] = {
+        "automatic": bool(updates.get("automatic")),
+        "last_checked": str(updates.get("last_checked", "")).strip(),
+        "dismissed_tag": str(updates.get("dismissed_tag", "")).strip(),
     }
     CONFIG_PATH.write_text(json.dumps(data, indent=2))
 

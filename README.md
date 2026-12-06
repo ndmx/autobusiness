@@ -56,8 +56,31 @@ uv run autobiz config-path
 ```
 
 First launch walks through connecting a scoring key. Dashboard, Memory, and
-Settings are in the nav and the desktop File menu. Tag `autobiz-v*` releases
-publish platform binaries (engine + Tauri when CI allows) via GitHub Actions.
+Settings are in the nav and the desktop File menu. Settings → Updates has
+**Check for updates** plus an automatic/manual toggle (automatic only notifies;
+you still confirm install). Tag `autobiz-v*` releases publish platform binaries
+(engine + Tauri when CI allows) via GitHub Actions.
+
+### One-line install
+
+```bash
+curl -fsSL https://nativesystems.co/install/autobiz.sh | bash
+```
+
+Windows PowerShell: `irm https://nativesystems.co/install/autobiz.ps1 | iex`
+
+### Code signing (Gatekeeper / SmartScreen)
+
+Current releases are **unsigned**. macOS and Windows may warn on first open.
+To ship trusted installers later:
+
+1. **macOS** — Apple Developer Program, sign with a Developer ID Application
+   certificate, then notarize (`notarytool`) and staple. Wire signing into the
+   Tauri/PyInstaller release job.
+2. **Windows** — Authenticode certificate (commercial CA or Azure Trusted
+   Signing); sign the `.exe` / installer in CI.
+3. Until then, users use right-click → Open (macOS) or More info → Run anyway
+   (Windows SmartScreen).
 
 ## Quick start
 

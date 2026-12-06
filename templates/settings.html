@@ -200,6 +200,33 @@
       </div>
     </section>
 
+    <!-- ── Updates ── -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Updates</h2>
+        <p class="card-desc">
+          Current version <strong>v{{ app_version }}</strong>. Checks GitHub Releases.
+          Automatic mode only notifies — you still confirm install (unsigned builds need an OS trust step).
+        </p>
+      </div>
+      <div class="field-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="updates_automatic" {% if cfg.updates.automatic %}checked{% endif %}>
+          Check for updates automatically when AutoBiz opens
+        </label>
+        <p class="field-hint">Off = manual only. On = soft check at launch; never silent force-install.</p>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-secondary" id="check-updates-btn">Check for updates</button>
+        <span id="updates_result" class="test-result"></span>
+      </div>
+      <div id="updates_actions" class="field-group" hidden>
+        <p id="updates_detail" class="field-hint"></p>
+        <a class="btn btn-primary" id="updates_download" href="#" target="_blank" rel="noreferrer">Download update</a>
+        <button type="button" class="btn btn-secondary" id="updates_dismiss">Dismiss</button>
+      </div>
+    </section>
+
     <!-- ── Agent link ── -->
     <section class="card">
       <div class="card-header">
@@ -420,6 +447,9 @@
           command: document.getElementById("agent_command").value.trim(),
           notes: document.getElementById("agent_notes").value.trim(),
         },
+        updates: {
+          automatic: document.getElementById("updates_automatic").checked,
+        },
       };
 
       try {
@@ -452,6 +482,54 @@
     }
 
     renderProviders();
+
+    const updatesResult = document.getElementById("updates_result");
+    const updatesActions = document.getElementById("updates_actions");
+    const updatesDetail = document.getElementById("updates_detail");
+    const updatesDownload = document.getElementById("updates_download");
+
+    function showUpdateResult(data) {
+      if (!data.ok) {
+        updatesResult.textContent = data.error || "Update check failed";
+        updatesResult.className = "test-result error";
+        updatesActions.hidden = true;
+        return;
+      }
+      if (data.update_available) {
+        updatesResult.textContent = `Update available: ${data.latest_tag}`;
+        updatesResult.className = "test-result success";
+        updatesDetail.textContent = `You are on v${data.current_version}. Install with the one-liner or download the build for your OS, then reopen AutoBiz.`;
+        updatesDownload.href = data.release_url;
+        updatesActions.hidden = false;
+      } else {
+        updatesResult.textContent = `You're up to date (v${data.current_version})`;
+        updatesResult.className = "test-result success";
+        updatesActions.hidden = true;
+      }
+    }
+
+    document.getElementById("check-updates-btn").addEventListener("click", async () => {
+      updatesResult.textContent = "Checking…";
+      updatesResult.className = "test-result";
+      const res = await fetch("/api/updates/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          automatic: document.getElementById("updates_automatic").checked,
+        }),
+      });
+      showUpdateResult(await res.json());
+    });
+
+    document.getElementById("updates_dismiss").addEventListener("click", async () => {
+      await fetch("/api/updates/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dismiss: true }),
+      });
+      updatesActions.hidden = true;
+      updatesResult.textContent = "Dismissed for this release";
+    });
   </script>
 </body>
 </html>

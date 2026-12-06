@@ -35,6 +35,7 @@ packages = ["source_adapters"]
 "app.py" = "app.py"
 "config.py" = "config.py"
 "memory_store.py" = "memory_store.py"
+"updates.py" = "updates.py"
 "dashboard_data.py" = "dashboard_data.py"
 "run_jobs.py" = "run_jobs.py"
 "etl.py" = "etl.py"

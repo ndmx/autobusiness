@@ -22,6 +22,8 @@ import config as cfg
 from dashboard_data import dashboard_context
 from etl import combine_sources, delete_data_file, list_data_files, raw_source_status
 from memory_store import memory_summary, needs_onboarding, open_data_dir
+from updates import APP_VERSION, check_for_update
+import datetime as _dt
 from run_jobs import (
     build_score_command,
     build_scrape_command,
@@ -309,6 +311,7 @@ def settings():
         max_extra_providers=cfg.MAX_EXTRA_PROVIDERS,
         config_exists=config_exists,
         last_saved=last_saved,
+        app_version=APP_VERSION,
     )
 
 
@@ -367,6 +370,16 @@ def save():
             "enabled": bool(agent.get("enabled", current.get("agent", {}).get("enabled", False))),
         }
 
+        updates = data.get("updates") if isinstance(data.get("updates"), dict) else {}
+        current_updates = current.get("updates") or {}
+        current["updates"] = {
+            "automatic": bool(updates.get("automatic", current_updates.get("automatic", False))),
+            "last_checked": str(current_updates.get("last_checked", "")).strip(),
+            "dismissed_tag": str(
+                updates.get("dismissed_tag", current_updates.get("dismissed_tag", ""))
+            ).strip(),
+        }
+
         cfg.save_config(current)
         return jsonify({"ok": True})
 
@@ -421,9 +434,49 @@ def status():
         },
         "defaults": current["defaults"],
         "agent": current.get("agent", {}),
+        "updates": current.get("updates", {}),
+        "app_version": APP_VERSION,
         "needs_onboarding": needs_onboarding(current),
         "config_file_exists": cfg.CONFIG_PATH.exists(),
     }
+    return jsonify(out)
+
+
+@app.route("/api/updates/check", methods=["GET", "POST"])
+def api_updates_check():
+    result = check_for_update()
+    current = cfg.load_config()
+    updates = current.get("updates") or {}
+    updates["last_checked"] = _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if request.method == "POST":
+        payload = request.get_json(silent=True) or {}
+        if "automatic" in payload:
+            updates["automatic"] = bool(payload.get("automatic"))
+        if payload.get("dismiss") and result.get("latest_tag"):
+            updates["dismissed_tag"] = str(result.get("latest_tag"))
+    current["updates"] = updates
+    cfg.save_config(current)
+    result["automatic"] = bool(updates.get("automatic"))
+    result["last_checked"] = updates.get("last_checked", "")
+    result["dismissed"] = updates.get("dismissed_tag") == result.get("latest_tag")
+    return jsonify(result)
+
+
+@app.route("/api/updates/status", methods=["GET"])
+def api_updates_status():
+    current = cfg.load_config()
+    updates = current.get("updates") or {}
+    out = {
+        "ok": True,
+        "app_version": APP_VERSION,
+        "automatic": bool(updates.get("automatic")),
+        "last_checked": updates.get("last_checked", ""),
+        "dismissed_tag": updates.get("dismissed_tag", ""),
+    }
+    if updates.get("automatic"):
+        check = check_for_update()
+        out.update(check)
+        out["dismissed"] = updates.get("dismissed_tag") == check.get("latest_tag")
     return jsonify(out)
 
 
