@@ -11,13 +11,13 @@ import app as app_module
 class DashboardTests(unittest.TestCase):
     def test_dashboard_route_renders_visual_board(self):
         client = app.test_client()
-        response = client.get("/dashboard")
+        response = client.get("/dashboard?skip_onboarding=1")
 
         self.assertEqual(response.status_code, 200)
         body = response.get_data(as_text=True)
-        self.assertIn("Philadelphia-first acquisition board", body)
+        self.assertIn("AutoBiz", body)
         self.assertIn("Ranked by distance from Philadelphia, then score.", body)
-        self.assertIn("Start New Scrape", body)
+        self.assertIn("Start scrape", body)
         self.assertIn("Score raw_source.json", body)
         self.assertIn("Upload Dataset", body)
         self.assertTrue(
